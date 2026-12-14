@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Clock3, X } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Printer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
@@ -108,18 +108,26 @@ export function AttemptReview() {
     <div className="space-y-5">
       <BackLink />
 
-      <Card className="p-5 sm:p-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink-faint">
-          {t('results.reviewTitle')}
-        </p>
-        <h1 className="mt-1 text-[24px] leading-tight text-ink">{result.exam_title}</h1>
-        <p className="mt-1 text-[12.5px] text-ink-faint">
+      <Card className="p-5 sm:p-6 print:border-0 print:shadow-none print:p-0">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink-faint">
+              {t('results.reviewTitle')}
+            </p>
+            <h1 className="mt-1 text-[24px] leading-tight text-ink">{result.exam_title}</h1>
+            <p className="mt-1 text-[12.5px] text-ink-faint">
           {result.exam_subject ? `${result.exam_subject} · ` : ''}
           {result.submitted_at
             ? t('results.attemptOn', { date: formatDate(result.submitted_at, language) })
             : ''}
           {result.status === 'auto_submitted' ? ` · ${t('results.statusAuto')}` : ''}
-        </p>
+            </p>
+          </div>
+          <Button size="sm" variant="secondary" className="print:hidden" onClick={() => window.print()}>
+            <Printer size={14} strokeWidth={1.75} />
+            {t('results.print')}
+          </Button>
+        </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
           <div className="flex items-end gap-1.5">
@@ -162,7 +170,7 @@ export function AttemptReview() {
         ))}
       </ol>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 print:hidden">
         <Link to="/student/results" className={buttonClass('secondary', 'md')}>
           {t('results.backToResults')}
         </Link>

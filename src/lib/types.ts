@@ -204,6 +204,7 @@ export interface ReviewQuestion extends PaperQuestion {
 
 export interface AttemptResultVisible {
   visible: true
+  shared?: boolean
   attempt_id: string
   exam_id: string
   exam_title: string
@@ -217,6 +218,7 @@ export interface AttemptResultVisible {
   correct: number
   question_count: number
   result_policy: ResultPolicy
+  student_name?: string | null
   questions: ReviewQuestion[]
 }
 

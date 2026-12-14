@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Clock3, ExternalLink, Flag, LoaderCircle, Save, X } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Copy, ExternalLink, Flag, Link2, LoaderCircle, Printer, Save, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
@@ -6,7 +6,7 @@ import { Button, buttonClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useI18n } from '../../i18n'
-import { gradeWrittenAttempt } from '../../lib/api'
+import { createResultShareLink, gradeWrittenAttempt } from '../../lib/api'
 import { resultsAreVisible } from '../../lib/exam'
 import { examMediaUrl, signedAnswerSheetUrl } from '../../lib/media'
 import { supabase } from '../../lib/supabase'
@@ -62,6 +62,10 @@ export function TeacherAttemptDetail() {
   const [grades, setGrades] = useState<Record<string, { marks: string; note: string }>>({})
   const [savingGrades, setSavingGrades] = useState(false)
   const [gradeMsg, setGradeMsg] = useState<string | null>(null)
+
+  const [shareBusy, setShareBusy] = useState(false)
+  const [shareLink, setShareLink] = useState<string | null>(null)
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (!supabase || !attemptId) return
@@ -185,6 +189,34 @@ export function TeacherAttemptDetail() {
     }
   }
 
+  async function makeShareLink() {
+    if (!attemptId) return
+    setShareBusy(true)
+    setShareMsg(null)
+    try {
+      const res = await createResultShareLink(attemptId, 24 * 7)
+      const url = `${window.location.origin}/share/result/${res.token}`
+      setShareLink(url)
+      await navigator.clipboard?.writeText(url)
+      setShareMsg(t('share.copied'))
+    } catch {
+      setShareMsg(t('common.error'))
+    } finally {
+      setShareBusy(false)
+    }
+  }
+
+  async function copyShareLink() {
+    if (!shareLink) return
+    try {
+      await navigator.clipboard.writeText(shareLink)
+      setShareMsg(t('share.copied'))
+    } catch {
+      setShareMsg(t('common.error'))
+    }
+  }
+
+
   return (
     <div className="space-y-5">
       <Link
@@ -278,6 +310,32 @@ export function TeacherAttemptDetail() {
             {attempt.teacher_remark}
           </p>
         ) : null}
+      </Card>
+
+      <Card className="p-4 print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="secondary" onClick={() => window.print()}>
+            <Printer size={14} strokeWidth={1.75} />
+            {t('results.print')}
+          </Button>
+          {!inProgress && attempt.status !== 'void' && visible ? (
+            <Button size="sm" variant="secondary" loading={shareBusy} onClick={() => void makeShareLink()}>
+              <Link2 size={14} strokeWidth={1.75} />
+              {t('share.create')}
+            </Button>
+          ) : null}
+          {shareLink ? (
+            <Button size="sm" variant="ghost" onClick={() => void copyShareLink()}>
+              <Copy size={14} strokeWidth={1.75} />
+              {t('share.copy')}
+            </Button>
+          ) : null}
+          {shareMsg ? <span className="text-[12px] text-ink-soft">{shareMsg}</span> : null}
+        </div>
+        {shareLink ? (
+          <p className="mt-2 break-all rounded-md border border-line bg-surface-2 px-3 py-2 text-[11.5px] text-ink-soft">{shareLink}</p>
+        ) : null}
+        {!visible ? <p className="mt-2 text-[11.5px] text-ink-faint">{t('tresults.hidden')}</p> : null}
       </Card>
 
       {questions.length === 0 ? (

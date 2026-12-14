@@ -73,8 +73,8 @@ export function AppShell({ role }: { role: UserRole }) {
   }, [drawerOpen])
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[236px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper px-3.5 py-5 lg:flex">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[236px_1fr] print:block">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper px-3.5 py-5 lg:flex print:hidden">
         <div className="px-2">
           <Logo />
         </div>
@@ -116,7 +116,7 @@ export function AppShell({ role }: { role: UserRole }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden print:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -187,7 +187,7 @@ export function AppShell({ role }: { role: UserRole }) {
       ) : null}
 
       <main className="min-w-0">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 print:max-w-none print:px-0 print:py-0">
           <Outlet />
         </div>
       </main>

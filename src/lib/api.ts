@@ -162,3 +162,16 @@ export function gradeWrittenAttempt(
   })
 }
 
+export function createResultShareLink(attemptId: string, expiresInHours = 168) {
+  return callRpc<{ token: string; expires_at: string; attempt_id: string }>('create_result_share_link', {
+    p_attempt_id: attemptId,
+    p_expires_in_hours: expiresInHours,
+  })
+}
+
+export function getSharedAttemptResult(token: string) {
+  return callRpc<import('../lib/types').AttemptResult>('get_shared_attempt_result', {
+    p_token: token,
+  })
+}
+

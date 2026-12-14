@@ -17,6 +17,7 @@ import { StudentProfile } from './pages/student/StudentProfile'
 import { StudentResults } from './pages/student/StudentResults'
 import { AttemptReview } from './pages/student/AttemptReview'
 import { ExamRunner } from './pages/student/ExamRunner'
+import { SharedResult } from './pages/SharedResult'
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard'
 import { ExamEditor } from './pages/teacher/ExamEditor'
 import { QuestionBank } from './pages/teacher/QuestionBank'
@@ -35,6 +36,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
               <Route path="/setup" element={<Setup />} />
+              <Route path="/share/result/:token" element={<SharedResult />} />
 
               <Route element={<RequireRole role="student" />}>
                 <Route path="/student" element={<AppShell role="student" />}>
