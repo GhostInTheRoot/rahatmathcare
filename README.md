@@ -4,12 +4,12 @@ A private exam portal for a mathematics coaching centre: timed MCQ and written
 exams, anti-cheating signals, a student result panel, and a teacher control
 panel. Built to run entirely on free tiers.
 
-**Status: Phase 3 of 6 — PDF MCQ papers, student management and CSV imports.**
+**Status: Phase 4 of 6 — written exams with manual grading.**
 Accounts, database schema, permissions, bilingual UI, both dashboards, typed and
 PDF-cropped MCQ builder, the timed exam runner, server-side grading, result
-review, the student roster (accounts, PIN resets, batches) and CSV import for
-students and questions are in place. Written grading and proctoring arrive in
-the next phases (see roadmap).
+review, the student roster (accounts, PIN resets, batches), CSV import, written
+exam submission (typed answer + optional photo) and teacher manual grading are
+in place. Proctoring and analytics/polish arrive in the next phases (see roadmap).
 
 ---
 
@@ -40,20 +40,22 @@ npm install
    `supabase/migrations/0001_init.sql`, and run it.
 3. Run `supabase/migrations/0002_typed_mcq.sql` the same way. It adds server-side
    grading, the exam runner functions, result-release rules, the question bank
-   columns and the audit trail. Run the migrations in order; all three can be
-   re-run safely.
+   columns and the audit trail. Run migrations in order; they are safe to re-run.
 4. Run `supabase/migrations/0003_pdf_mcq.sql`. It lets `start_attempt` deliver
    `mcq_pdf` papers (keeping option order fixed for cropped questions) and adds
    the roster indexes used by the Students page.
-5. Deploy the student-admin function. Install the [Supabase CLI](https://supabase.com/docs/guides/cli),
+5. Run `supabase/migrations/0004_written_exams.sql`. It enables written exam
+   delivery/saving, keeps written answers in `attempt_answers`, and adds the
+   teacher `grade_written_attempt` RPC for manual marking.
+6. Deploy the student-admin function. Install the [Supabase CLI](https://supabase.com/docs/guides/cli),
    link the project (`supabase link --project-ref <ref>`), then run
    `supabase functions deploy admin-students`. Supabase injects
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; do not
    put the service role key in `.env.local` for the app.
-6. In **Authentication → Providers → Email**, decide about email confirmation:
+7. In **Authentication → Providers → Email**, decide about email confirmation:
    - for the simplest setup, turn **Confirm email** off;
    - or leave it on and confirm the teacher's email during setup.
-7. Copy **Project URL** and the **anon public** key from **Settings → API**.
+8. Copy **Project URL** and the **anon public** key from **Settings → API**.
 
 ## 3. Configure the app
 
@@ -278,6 +280,25 @@ scripts/           demo seed, keep-alive ping
 .github/workflows/ keep-alive action
 ```
 
+5. **Results** — the teacher opens **Results** to see every attempt, finalise
+   expired ones, release or hide marks and open the per-question review. Students
+   see scores only when the exam's result policy allows it.
+
+## Written exams
+
+1. **Create a written exam** — Exams → *New exam* → choose *Written*.
+2. **Add written questions** — open the draft and add questions with a prompt
+   (text and/or image) and marks. There are no MCQ options.
+3. **Students submit** — students type an answer and can attach a photo of their
+   work. Text/photos autosave; photos upload to the private `answer-sheets`
+   bucket.
+4. **Teacher grades manually** — Teacher → Results → open the attempt. Review
+   each written answer/photo, enter **Marks awarded** (and optional note), then
+   **Save grades**. MCQ/PDF MCQ remain auto-graded; written marks count as 0
+   until graded.
+5. **Release results** — follow the exam result policy (`instant`, `after close`,
+   or `manual`) to make scores/review visible to students.
+
 ## Security model (short version)
 
 - Row Level Security is on for every table.
@@ -317,7 +338,8 @@ scripts/           demo seed, keep-alive ping
    student review, teacher results, audit trail ✅
 3. **PDF MCQ, students and CSV** — visual PDF crop tool, student roster with
    service-role account management, batches, student/question CSV imports ✅
-4. Written exams with photographed answers, grading queue
+4. **Written exams** — typed/photo answers, private answer-sheet upload, teacher
+   manual grading queue/detail, written result review ✅
 5. Proctoring events, live monitor, violation review, approved retakes
 6. Analytics, mistake notebook, printable/shareable results, export/backup,
    bilingual pass, polish
