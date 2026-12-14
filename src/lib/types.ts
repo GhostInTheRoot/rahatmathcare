@@ -2,7 +2,7 @@ export type UserRole = 'teacher' | 'student'
 export type Language = 'en' | 'bn'
 
 export type ExamType = 'mcq_pdf' | 'mcq_typed' | 'written'
-export type ExamStatus = 'draft' | 'published' | 'closed'
+export type ExamStatus = 'draft' | 'published' | 'closed' | 'archived'
 export type ResultPolicy = 'instant' | 'after_close' | 'manual'
 export type AttemptStatus = 'in_progress' | 'submitted' | 'auto_submitted' | 'void'
 

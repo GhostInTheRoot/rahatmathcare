@@ -10,7 +10,7 @@ import { Field, Input, Select } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useI18n } from '../../i18n'
-import { closeExam, duplicateExam, releaseExamResults } from '../../lib/api'
+import { archiveExam, closeExam, duplicateExam, releaseExamResults, unarchiveExam } from '../../lib/api'
 import { examPhase } from '../../lib/exam'
 import { supabase } from '../../lib/supabase'
 import type { Batch, Exam, ExamStatus, ExamType } from '../../lib/types'
@@ -27,9 +27,9 @@ type ExamRow = Exam & {
 }
 
 type Filter = 'all' | ExamStatus
-type ConfirmKind = 'publish' | 'close' | 'release'
+type ConfirmKind = 'publish' | 'close' | 'release' | 'archive' | 'unarchive'
 
-const filters: Filter[] = ['all', 'draft', 'published', 'closed']
+const filters: Filter[] = ['all', 'draft', 'published', 'closed', 'archived']
 
 export function TeacherExams() {
   const { t, language } = useI18n()
@@ -77,7 +77,7 @@ export function TeacherExams() {
   )
 
   const counts = useMemo(() => {
-    const byStatus = { all: exams.length, draft: 0, published: 0, closed: 0 }
+    const byStatus = { all: exams.length, draft: 0, published: 0, closed: 0, archived: 0 }
     for (const exam of exams) byStatus[exam.status] += 1
     return byStatus
   }, [exams])
@@ -95,8 +95,12 @@ export function TeacherExams() {
         if (updateError) throw updateError
       } else if (kind === 'close') {
         await closeExam(exam.id)
-      } else {
+      } else if (kind === 'release') {
         await releaseExamResults(exam.id)
+      } else if (kind === 'archive') {
+        await archiveExam(exam.id)
+      } else {
+        await unarchiveExam(exam.id)
       }
       setConfirm(null)
       await load()
@@ -168,7 +172,9 @@ export function TeacherExams() {
                 ? t('exams.filter.draft')
                 : value === 'published'
                   ? t('exams.filter.published')
-                  : t('exams.filter.closed')}
+                  : value === 'closed'
+                    ? t('exams.filter.closed')
+                    : t('exams.filter.archived')}
             <span className="tnum text-[11px] text-ink-faint">{counts[value]}</span>
           </button>
         ))}
@@ -223,14 +229,22 @@ export function TeacherExams() {
             ? t('exams.publishTitle')
             : confirm?.kind === 'close'
               ? t('exams.closeTitle')
-              : t('exams.releaseTitle')
+              : confirm?.kind === 'release'
+                ? t('exams.releaseTitle')
+                : confirm?.kind === 'archive'
+                  ? t('exams.archiveTitle')
+                  : t('exams.unarchiveTitle')
         }
         description={
           confirm?.kind === 'publish'
             ? t('exams.publishBody')
             : confirm?.kind === 'close'
               ? t('exams.closeBody')
-              : t('exams.releaseBody')
+              : confirm?.kind === 'release'
+                ? t('exams.releaseBody')
+                : confirm?.kind === 'archive'
+                  ? t('exams.archiveBody')
+                  : t('exams.unarchiveBody')
         }
         size="sm"
         footer={
@@ -330,11 +344,20 @@ function ExamListItem({
             {t('exams.closeAction')}
           </Button>
         ) : null}
-        {exam.status !== 'draft' && !released ? (
+        {exam.status !== 'draft' && exam.status !== 'archived' && !released ? (
           <Button size="sm" variant="ghost" onClick={() => onConfirm('release')} disabled={busy}>
             {t('exams.releaseAction')}
           </Button>
         ) : null}
+        {exam.status !== 'archived' ? (
+          <Button size="sm" variant="ghost" onClick={() => onConfirm('archive')} disabled={busy}>
+            {t('exams.archiveAction')}
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost" onClick={() => onConfirm('unarchive')} disabled={busy}>
+            {t('exams.unarchiveAction')}
+          </Button>
+        )}
         <button
           type="button"
           onClick={onDuplicate}
@@ -358,6 +381,7 @@ export function StatusPill({ status, live }: { status: ExamStatus; live?: boolea
   const { t } = useI18n()
   if (status === 'draft') return <Badge tone="neutral">{t('exam.draft')}</Badge>
   if (status === 'closed') return <Badge tone="neutral">{t('exam.closed')}</Badge>
+  if (status === 'archived') return <Badge tone="neutral">{t('exam.archived')}</Badge>
   if (live) {
     return (
       <Badge tone="pine">

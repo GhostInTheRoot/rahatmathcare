@@ -194,3 +194,15 @@ export function recordProctorEvent(
   })
 }
 
+export async function archiveExam(examId: string) {
+  if (!supabase) throw new ApiError('NOT_CONFIGURED')
+  const { error } = await supabase.from('exams').update({ status: 'archived' }).eq('id', examId)
+  if (error) throw toApiError(error)
+}
+
+export async function unarchiveExam(examId: string) {
+  if (!supabase) throw new ApiError('NOT_CONFIGURED')
+  const { error } = await supabase.from('exams').update({ status: 'closed' }).eq('id', examId)
+  if (error) throw toApiError(error)
+}
+

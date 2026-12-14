@@ -1,12 +1,13 @@
 import type { Exam } from './types'
 
-export type ExamPhase = 'live' | 'upcoming' | 'closed' | 'draft'
+export type ExamPhase = 'live' | 'upcoming' | 'closed' | 'draft' | 'archived'
 
 export function examPhase(
   exam: Pick<Exam, 'status' | 'starts_at' | 'ends_at'>,
   now = Date.now(),
 ): ExamPhase {
   if (exam.status === 'draft') return 'draft'
+  if (exam.status === 'archived') return 'archived'
   if (exam.status === 'closed') return 'closed'
 
   const start = exam.starts_at ? new Date(exam.starts_at).getTime() : null
