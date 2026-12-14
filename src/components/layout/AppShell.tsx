@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   ChartColumn,
   FileText,
   LayoutDashboard,
@@ -42,6 +43,7 @@ const teacherNav: NavItem[] = [
   { to: '/teacher/question-bank', label: 'nav.questionBank', icon: Library },
   { to: '/teacher/students', label: 'nav.students', icon: Users },
   { to: '/teacher/results', label: 'nav.results', icon: ChartColumn },
+  { to: '/teacher/analytics', label: 'nav.analytics', icon: BarChart3 },
   { to: '/teacher/settings', label: 'nav.settings', icon: Settings },
 ]
 
