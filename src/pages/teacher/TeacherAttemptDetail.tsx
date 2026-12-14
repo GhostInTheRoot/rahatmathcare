@@ -6,7 +6,7 @@ import { Button, buttonClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useI18n } from '../../i18n'
-import { createResultShareLink, gradeWrittenAttempt } from '../../lib/api'
+import { approveExamRetake, createResultShareLink, gradeWrittenAttempt } from '../../lib/api'
 import { resultsAreVisible } from '../../lib/exam'
 import { examMediaUrl, signedAnswerSheetUrl } from '../../lib/media'
 import { supabase } from '../../lib/supabase'
@@ -67,6 +67,9 @@ export function TeacherAttemptDetail() {
   const [shareLink, setShareLink] = useState<string | null>(null)
   const [shareMsg, setShareMsg] = useState<string | null>(null)
 
+  const [retakeBusy, setRetakeBusy] = useState(false)
+  const [retakeMsg, setRetakeMsg] = useState<string | null>(null)
+
   useEffect(() => {
     if (!supabase || !attemptId) return
     let cancelled = false
@@ -75,7 +78,7 @@ export function TeacherAttemptDetail() {
       const { data: attemptData, error: attemptError } = await supabase!
         .from('attempts')
         .select(
-          'id, status, score, total_marks, started_at, submitted_at, flagged, violation_count, teacher_remark, student:profiles(full_name, student_code), exam:exams(id, title, subject, status, result_policy, results_released_at)',
+          'id, status, score, total_marks, started_at, submitted_at, flagged, violation_count, teacher_remark, student:profiles!attempts_student_id_fkey(full_name, student_code), exam:exams(id, title, subject, status, result_policy, results_released_at)',
         )
         .eq('id', attemptId)
         .maybeSingle<TeacherAttempt>()
@@ -216,6 +219,22 @@ export function TeacherAttemptDetail() {
     }
   }
 
+  async function approveRetake() {
+    if (!attemptId) return
+    const note = window.prompt(t('tresults.retakePrompt'))
+    if (note === null) return
+    setRetakeBusy(true)
+    setRetakeMsg(null)
+    try {
+      await approveExamRetake(attemptId, note.trim() || null)
+      setRetakeMsg(t('tresults.retakeApproved'))
+    } catch {
+      setRetakeMsg(t('common.error'))
+    } finally {
+      setRetakeBusy(false)
+    }
+  }
+
 
   return (
     <div className="space-y-5">
@@ -324,6 +343,12 @@ export function TeacherAttemptDetail() {
               {t('share.create')}
             </Button>
           ) : null}
+
+          {!inProgress && attempt.status !== 'void' ? (
+            <Button size="sm" variant="ghost" loading={retakeBusy} onClick={() => void approveRetake()}>
+              {t('tresults.retakeApprove')}
+            </Button>
+          ) : null}
           {shareLink ? (
             <Button size="sm" variant="ghost" onClick={() => void copyShareLink()}>
               <Copy size={14} strokeWidth={1.75} />
@@ -331,6 +356,7 @@ export function TeacherAttemptDetail() {
             </Button>
           ) : null}
           {shareMsg ? <span className="text-[12px] text-ink-soft">{shareMsg}</span> : null}
+          {retakeMsg ? <span className="text-[12px] text-ink-soft">{retakeMsg}</span> : null}
         </div>
         {shareLink ? (
           <p className="mt-2 break-all rounded-md border border-line bg-surface-2 px-3 py-2 text-[11.5px] text-ink-soft">{shareLink}</p>

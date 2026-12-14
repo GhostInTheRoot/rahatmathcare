@@ -77,7 +77,7 @@ export function TeacherResults() {
       supabase
         .from('attempts')
         .select(
-          'id, status, score, total_marks, started_at, submitted_at, flagged, violation_count, student:profiles(full_name, student_code), exam:exams(id, title, subject, status, result_policy, results_released_at)',
+          'id, status, score, total_marks, started_at, submitted_at, flagged, violation_count, student:profiles!attempts_student_id_fkey(full_name, student_code), exam:exams(id, title, subject, status, result_policy, results_released_at)',
         )
         .order('started_at', { ascending: false })
         .limit(500),
@@ -88,6 +88,7 @@ export function TeacherResults() {
     ])
 
     if (attemptResult.error || examResult.error) {
+      console.error('TeacherResults load failed', attemptResult.error ?? examResult.error)
       setError(true)
     } else {
       setRows((attemptResult.data ?? []) as unknown as ResultRow[])

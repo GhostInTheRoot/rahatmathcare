@@ -175,3 +175,10 @@ export function getSharedAttemptResult(token: string) {
   })
 }
 
+export function approveExamRetake(attemptId: string, note?: string | null) {
+  return callRpc<{ ok: boolean; attempt_id: string }>('approve_exam_retake', {
+    p_attempt_id: attemptId,
+    p_note: note ?? null,
+  })
+}
+

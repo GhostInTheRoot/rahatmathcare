@@ -70,7 +70,7 @@ export function TeacherDashboard() {
         client
           .from('attempts')
           .select(
-            'id, status, score, total_marks, violation_count, started_at, submitted_at, exam:exams(title), student:profiles(full_name)',
+            'id, status, score, total_marks, violation_count, started_at, submitted_at, exam:exams(title), student:profiles!attempts_student_id_fkey(full_name)',
           )
           .order('started_at', { ascending: false })
           .limit(6),
