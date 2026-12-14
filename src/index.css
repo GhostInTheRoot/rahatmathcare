@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Public Sans Variable', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Hind Siliguri', Georgia, serif;
+
+  /* Surfaces */
+  --color-paper: #f5f2ea;
+  --color-surface: #fffdf8;
+  --color-surface-2: #efeae0;
+  --color-line: #e1dbce;
+  --color-line-strong: #c9c1ae;
+
+  /* Ink */
+  --color-ink: #1b1a16;
+  --color-ink-soft: #5d584d;
+  --color-ink-faint: #6f695d;
+
+  /* Accent — chalkboard pine */
+  --color-pine: #1e5b4b;
+  --color-pine-hover: #17493c;
+  --color-pine-soft: #e7f0ea;
+
+  /* Signals */
+  --color-amber: #8a5a0f;
+  --color-amber-soft: #f8eedb;
+  --color-danger: #a03730;
+  --color-danger-hover: #862b25;
+  --color-danger-soft: #f8e7e4;
+
+  --radius-card: 0.625rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-medium tracking-tight;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-pine) 18%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Faint dot grid used on editorial panels only, never behind body copy. */
+  .paper-grid {
+    background-image: radial-gradient(rgba(27, 26, 22, 0.11) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
