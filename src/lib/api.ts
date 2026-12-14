@@ -109,12 +109,16 @@ export function saveAnswer(
   questionId: string,
   selectedOption: string | null,
   secondsSpent?: number,
+  textAnswer?: string | null,
+  photoPath?: string | null,
 ) {
   return callRpc<SaveAnswerResponse>('save_answer', {
     p_attempt_id: attemptId,
     p_question_id: questionId,
     p_selected_option: selectedOption,
     p_seconds_spent: secondsSpent ?? null,
+    p_text_answer: textAnswer ?? null,
+    p_photo_path: photoPath ?? null,
   })
 }
 
@@ -145,3 +149,16 @@ export function releaseExamResults(examId: string) {
 export function duplicateExam(examId: string) {
   return callRpc<string>('duplicate_exam', { p_exam_id: examId })
 }
+
+export function gradeWrittenAttempt(
+  attemptId: string,
+  grades: { question_id: string; awarded_marks: number; teacher_note?: string | null }[],
+  teacherRemark?: string | null,
+) {
+  return callRpc<{ ok: boolean; score: number; total_marks: number }>('grade_written_attempt', {
+    p_attempt_id: attemptId,
+    p_grades: grades,
+    p_teacher_remark: teacherRemark ?? null,
+  })
+}
+

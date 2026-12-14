@@ -176,10 +176,11 @@ function ExamGroup({
         variant: 'secondary',
       }
     }
+    const startable = exam.type === 'mcq_typed' || exam.type === 'mcq_pdf'
     return {
       to: `/student/exams/${exam.id}`,
-      label: phase === 'live' && exam.type === 'mcq_typed' ? t('entry.start') : t('exam.view'),
-      variant: phase === 'live' && exam.type === 'mcq_typed' ? 'primary' : 'secondary',
+      label: phase === 'live' && startable ? t('entry.start') : t('exam.view'),
+      variant: phase === 'live' && startable ? 'primary' : 'secondary',
     }
   }
 

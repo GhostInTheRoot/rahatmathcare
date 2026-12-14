@@ -23,7 +23,7 @@ import {
   submitAttempt,
 } from '../../lib/api'
 import { formatCountdown } from '../../lib/exam'
-import { examMediaUrl } from '../../lib/media'
+import { examMediaUrl, uploadAnswerSheet, signedAnswerSheetUrl } from '../../lib/media'
 import { supabase } from '../../lib/supabase'
 import type {
   PaperQuestion,
@@ -33,8 +33,14 @@ import type {
 } from '../../lib/types'
 import { cn } from '../../lib/utils'
 
-type PendingAnswer = { option: string | null; seconds: number }
+type PendingAnswer = {
+  option?: string | null
+  text?: string | null
+  photoPath?: string | null
+  seconds: number
+}
 type SaveState = 'idle' | 'saving' | 'saved' | 'offline' | 'error'
+type AnswerValue = { option?: string | null; text?: string | null; photoPath?: string | null }
 
 const queueKeyFor = (attemptId: string) => `rmc.answers.${attemptId}`
 
@@ -98,7 +104,9 @@ export function ExamRunner() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [retryKey, setRetryKey] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [answers, setAnswers] = useState<Record<string, AnswerValue>>({})
+  const [photoBusy, setPhotoBusy] = useState<string | null>(null)
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({})
   const [current, setCurrent] = useState(0)
   const [remaining, setRemaining] = useState(0)
   const [saveState, setSaveState] = useState<SaveState>('idle')
@@ -142,10 +150,17 @@ export function ExamRunner() {
         }
 
         const stored = readQueue(data.attempt_id)
-        const merged: Record<string, string> = { ...data.answers }
+        const merged: Record<string, AnswerValue> = {}
+        for (const [questionId, raw] of Object.entries(data.answers ?? {})) {
+          if (typeof raw === 'string') merged[questionId] = { option: raw }
+          else if (raw && typeof raw === 'object') merged[questionId] = {
+            option: (raw as any).selected_option ?? null,
+            text: (raw as any).text_answer ?? '',
+            photoPath: (raw as any).photo_path ?? null,
+          }
+        }
         for (const [questionId, item] of Object.entries(stored)) {
-          if (item.option) merged[questionId] = item.option
-          else delete merged[questionId]
+          merged[questionId] = { ...(merged[questionId] ?? {}), ...item }
         }
 
         pendingRef.current = new Map(Object.entries(stored))
@@ -155,6 +170,19 @@ export function ExamRunner() {
         setAnswers(merged)
         setRemaining(data.remaining_seconds)
         setPaper(data)
+        // resolve signed URLs for any existing photos
+        const photoEntries = Object.entries(merged).filter(([,v]) => v.photoPath)
+        if (photoEntries.length > 0) {
+          Promise.all(photoEntries.map(async ([qid, v]) => [qid, await signedAnswerSheetUrl(v.photoPath)] as const))
+            .then((pairs) => {
+              if (cancelled) return
+              setPhotoUrls((cur) => {
+                const next = { ...cur }
+                for (const [qid, url] of pairs) if (url) next[qid] = url
+                return next
+              })
+            }).catch(() => {})
+        }
         setLoading(false)
       } catch (error) {
         if (!cancelled) {
@@ -220,8 +248,10 @@ export function ExamRunner() {
         const result = await saveAnswer(
           active.attempt_id,
           questionId,
-          payload.option,
+          payload.option ?? null,
           payload.seconds,
+          payload.text ?? null,
+          payload.photoPath ?? null,
         )
 
         if (!result.ok) {
@@ -349,6 +379,8 @@ export function ExamRunner() {
     return map
   }, [paper, questions])
 
+  const isWrittenExam = paper?.exam.type === 'written'
+
   function goTo(index: number) {
     if (!paper) return
     const previous = questions[current]
@@ -363,26 +395,68 @@ export function ExamRunner() {
     setCurrent(Math.max(0, Math.min(index, questions.length - 1)))
   }
 
+  function markSeen(questionId: string) {
+    const elapsed = Math.max(0, Math.round((Date.now() - viewStartRef.current) / 1000))
+    const total = Math.min((accumulatedRef.current.get(questionId) ?? 0) + elapsed, 86_400)
+    accumulatedRef.current.set(questionId, total)
+    viewStartRef.current = Date.now()
+    return total
+  }
+
   function choose(question: PaperQuestion, optionKey: string | null) {
     const key = question.id
-    setAnswers((currentAnswers) => {
-      const next = { ...currentAnswers }
-      if (optionKey) next[key] = optionKey
-      else delete next[key]
-      return next
-    })
-
-    const elapsed = Math.max(0, Math.round((Date.now() - viewStartRef.current) / 1000))
-    const total = Math.min(
-      (accumulatedRef.current.get(key) ?? 0) + elapsed,
-      86_400,
-    )
-    accumulatedRef.current.set(key, total)
-    viewStartRef.current = Date.now()
-    pendingRef.current.set(key, { option: optionKey, seconds: total })
-
+    setAnswers((currentAnswers) => ({ ...currentAnswers, [key]: { ...(currentAnswers[key] ?? {}), option: optionKey } }))
+    const total = markSeen(key)
+    pendingRef.current.set(key, { ...(pendingRef.current.get(key) ?? {}), option: optionKey, seconds: total })
     const active = paperRef.current
     if (active) writeQueue(active.attempt_id, Object.fromEntries(pendingRef.current))
+    setSaveState('saving')
+    scheduleFlush()
+  }
+
+  function setWrittenText(question: PaperQuestion, text: string) {
+    const key = question.id
+    setAnswers((currentAnswers) => ({ ...currentAnswers, [key]: { ...(currentAnswers[key] ?? {}), text } }))
+    const total = markSeen(key)
+    const prev = (pendingRef.current.get(key) ?? {}) as PendingAnswer
+    pendingRef.current.set(key, { ...prev, text, seconds: total, photoPath: (prev as PendingAnswer).photoPath ?? answers[key]?.photoPath ?? null })
+    const active = paperRef.current
+    if (active) writeQueue(active.attempt_id, Object.fromEntries(pendingRef.current))
+    setSaveState('saving')
+    scheduleFlush()
+  }
+
+  async function attachPhoto(question: PaperQuestion, file: File) {
+    const active = paperRef.current
+    if (!active) return
+    setPhotoBusy(question.id)
+    try {
+      const path = await uploadAnswerSheet(file, active.attempt_id, question.id)
+      const url = await signedAnswerSheetUrl(path)
+      setAnswers((cur) => ({ ...cur, [question.id]: { ...(cur[question.id] ?? {}), photoPath: path } }))
+      if (url) setPhotoUrls((cur) => ({ ...cur, [question.id]: url }))
+      const total = markSeen(question.id)
+      const prev = (pendingRef.current.get(question.id) ?? {}) as PendingAnswer
+      pendingRef.current.set(question.id, { ...prev, photoPath: path, text: (prev as PendingAnswer).text ?? answers[question.id]?.text ?? null, seconds: total })
+      writeQueue(active.attempt_id, Object.fromEntries(pendingRef.current))
+      setSaveState('saving')
+      scheduleFlush()
+    } catch {
+      setSaveState('error')
+    } finally {
+      setPhotoBusy(null)
+    }
+  }
+
+  function removePhoto(question: PaperQuestion) {
+    const active = paperRef.current
+    if (!active) return
+    setAnswers((cur) => ({ ...cur, [question.id]: { ...(cur[question.id] ?? {}), photoPath: null } }))
+    setPhotoUrls((cur) => { const n = { ...cur }; delete n[question.id]; return n })
+    const total = markSeen(question.id)
+    const prev = (pendingRef.current.get(question.id) ?? {}) as PendingAnswer
+    pendingRef.current.set(question.id, { ...prev, photoPath: null, text: (prev as PendingAnswer).text ?? answers[question.id]?.text ?? null, seconds: total })
+    writeQueue(active.attempt_id, Object.fromEntries(pendingRef.current))
     setSaveState('saving')
     scheduleFlush()
   }
@@ -472,7 +546,12 @@ export function ExamRunner() {
   if (!paper) return null
 
   const question = questions[current]
-  const answeredCount = questions.filter((item) => answers[item.id]).length
+  const answeredCount = questions.filter((item) => {
+    const a = answers[item.id]
+    if (!a) return false
+    if (isWrittenExam) return Boolean((a.text && a.text.trim()) || a.photoPath)
+    return Boolean(a.option)
+  }).length
   const unansweredCount = questions.length - answeredCount
   const deadlineSoon = remaining <= 300
 
@@ -557,60 +636,108 @@ export function ExamRunner() {
                   />
                 ) : null}
 
-                <div className="space-y-2" role="group" aria-label={t('question.options')}>
-                  {(optionOrder[question.id] ?? question.options).map((option) => {
-                    const selected = answers[question.id] === option.key
-                    return (
-                      <button
-                        key={option.key}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => choose(question, option.key)}
-                        className={cn(
-                          'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition-colors',
-                          selected
-                            ? 'border-pine/50 bg-pine-soft'
-                            : 'border-line bg-surface hover:border-line-strong hover:bg-surface-2',
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            'grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]',
-                            selected
-                              ? 'border-pine bg-pine text-white'
-                              : 'border-line-strong bg-surface text-ink-soft',
-                          )}
-                        >
-                          {option.key}
-                        </span>
-                        <span className="min-w-0 flex-1 space-y-2">
-                          {option.text ? (
-                            <span className="block text-[13.5px] leading-relaxed text-ink">
-                              {option.text}
+                {isWrittenExam ? (
+                  <div className="space-y-3">
+                    <label className="block">
+                      <span className="mb-1.5 block text-[13px] font-medium text-ink">{t('runner.writtenAnswer')}</span>
+                      <textarea
+                        value={answers[question.id]?.text ?? ''}
+                        onChange={(e) => setWrittenText(question, e.target.value)}
+                        placeholder={t('runner.writtenPlaceholder')}
+                        rows={8}
+                        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none transition focus:border-pine/50 focus:ring-2 focus:ring-pine/15"
+                      />
+                    </label>
+                    <div className="space-y-2">
+                      <p className="text-[13px] font-medium text-ink">{t('runner.photoAnswer')}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className={cn(buttonClass('secondary', 'sm'), 'cursor-pointer')}>
+                          {photoBusy === question.id ? t('runner.photoUploading') : (answers[question.id]?.photoPath ? t('runner.replacePhoto') : t('runner.uploadPhoto'))}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="sr-only"
+                            disabled={photoBusy === question.id}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0]
+                              if (file) void attachPhoto(question, file)
+                              e.currentTarget.value = ''
+                            }}
+                          />
+                        </label>
+                        {answers[question.id]?.photoPath ? (
+                          <Button size="sm" variant="ghost" onClick={() => removePhoto(question)}>
+                            {t('runner.removePhoto')}
+                          </Button>
+                        ) : null}
+                        {answers[question.id]?.photoPath ? (
+                          <span className="text-[12px] text-pine">{t('runner.photoReady')}</span>
+                        ) : null}
+                      </div>
+                      {photoUrls[question.id] ? (
+                        <img src={photoUrls[question.id]} alt={t('media.imageAlt')} className="max-h-56 max-w-full rounded-md border border-line bg-surface-2 object-contain" />
+                      ) : null}
+                    </div>
+                    <p className="text-[11.5px] text-ink-faint">{t('runner.writtenSavedHint')}</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-2" role="group" aria-label={t('question.options')}>
+                      {(optionOrder[question.id] ?? question.options).map((option) => {
+                        const selected = answers[question.id]?.option === option.key
+                        return (
+                          <button
+                            key={option.key}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => choose(question, option.key)}
+                            className={cn(
+                              'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition-colors',
+                              selected
+                                ? 'border-pine/50 bg-pine-soft'
+                                : 'border-line bg-surface hover:border-line-strong hover:bg-surface-2',
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]',
+                                selected
+                                  ? 'border-pine bg-pine text-white'
+                                  : 'border-line-strong bg-surface text-ink-soft',
+                              )}
+                            >
+                              {option.key}
                             </span>
-                          ) : null}
-                          {option.image_path ? (
-                            <img
-                              src={examMediaUrl(option.image_path) ?? ''}
-                              alt={t('media.imageAlt')}
-                              className="max-h-40 max-w-full rounded border border-line bg-surface-2 object-contain"
-                            />
-                          ) : null}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
+                            <span className="min-w-0 flex-1 space-y-2">
+                              {option.text ? (
+                                <span className="block text-[13.5px] leading-relaxed text-ink">
+                                  {option.text}
+                                </span>
+                              ) : null}
+                              {option.image_path ? (
+                                <img
+                                  src={examMediaUrl(option.image_path) ?? ''}
+                                  alt={t('media.imageAlt')}
+                                  className="max-h-40 max-w-full rounded border border-line bg-surface-2 object-contain"
+                                />
+                              ) : null}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
 
-                {answers[question.id] ? (
-                  <button
-                    type="button"
-                    onClick={() => choose(question, null)}
-                    className="text-[12px] font-medium text-ink-faint underline-offset-2 hover:text-ink hover:underline"
-                  >
-                    {t('runner.clear')}
-                  </button>
-                ) : null}
+                    {answers[question.id]?.option ? (
+                      <button
+                        type="button"
+                        onClick={() => choose(question, null)}
+                        className="text-[12px] font-medium text-ink-faint underline-offset-2 hover:text-ink hover:underline"
+                      >
+                        {t('runner.clear')}
+                      </button>
+                    ) : null}
+                  </>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-line bg-surface-2/40 px-4 py-3 sm:px-5">
@@ -650,7 +777,8 @@ export function ExamRunner() {
           <div className="p-3">
             <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
               {questions.map((item, index) => {
-                const answered = Boolean(answers[item.id])
+                const a = answers[item.id]
+                const answered = isWrittenExam ? Boolean((a?.text && a.text.trim()) || a?.photoPath) : Boolean(a?.option)
                 const isCurrent = index === current
                 return (
                   <button

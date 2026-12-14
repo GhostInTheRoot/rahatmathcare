@@ -1,6 +1,7 @@
-import { Library, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Library, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../auth/AuthProvider'
+import { QuestionCsvImport } from '../../components/exam/QuestionCsvImport'
 import { QuestionEditor } from '../../components/exam/QuestionEditor'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -28,6 +29,7 @@ export function QuestionBank() {
   })
   const [deleting, setDeleting] = useState<QuestionBankItem | null>(null)
   const [busy, setBusy] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -81,10 +83,16 @@ export function QuestionBank() {
         title={t('bank.title')}
         description={t('bank.subtitle')}
         actions={
-          <Button onClick={() => setEditor({ open: true, item: null })}>
-            <Plus size={15} strokeWidth={2} />
-            {t('bank.newQuestion')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setImportOpen(true)}>
+              <Upload size={15} strokeWidth={1.75} />
+              {t('qcsv.import')}
+            </Button>
+            <Button onClick={() => setEditor({ open: true, item: null })}>
+              <Plus size={15} strokeWidth={2} />
+              {t('bank.newQuestion')}
+            </Button>
+          </div>
         }
       />
 
@@ -196,6 +204,13 @@ export function QuestionBank() {
         target="bank"
         initial={editor.item}
         onSaved={() => void load()}
+      />
+
+      <QuestionCsvImport
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        target="bank"
+        onImported={() => void load()}
       />
 
       <Modal

@@ -140,6 +140,7 @@ export interface PaperQuestion {
   id: string
   position: number
   marks: number
+  type?: QuestionType
   stem_text: string | null
   stem_image_path: string | null
   options: QuestionOption[]
@@ -149,11 +150,18 @@ export interface PaperExam {
   id: string
   title: string
   subject: string | null
+  type?: ExamType
   instructions: string | null
   duration_min: number
   total_marks: number
   shuffle_questions: boolean
   shuffle_options: boolean
+}
+
+export interface SavedAnswer {
+  selected_option?: string | null
+  text_answer?: string | null
+  photo_path?: string | null
 }
 
 export interface StartAttemptInProgress {
@@ -168,7 +176,7 @@ export interface StartAttemptInProgress {
   }
   exam: PaperExam
   questions: PaperQuestion[]
-  answers: Record<string, string>
+  answers: Record<string, string | SavedAnswer>
 }
 
 export interface StartAttemptFinished {
@@ -187,7 +195,10 @@ export interface ReviewQuestion extends PaperQuestion {
   correct_option: string | null
   explanation: string | null
   selected_option: string | null
-  is_correct: boolean
+  text_answer?: string | null
+  photo_path?: string | null
+  teacher_note?: string | null
+  is_correct: boolean | null
   awarded_marks: number
 }
 

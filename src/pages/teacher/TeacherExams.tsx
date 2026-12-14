@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n'
 import { closeExam, duplicateExam, releaseExamResults } from '../../lib/api'
 import { examPhase } from '../../lib/exam'
 import { supabase } from '../../lib/supabase'
-import type { Batch, Exam, ExamStatus } from '../../lib/types'
+import type { Batch, Exam, ExamStatus, ExamType } from '../../lib/types'
 import { useNow } from '../../lib/useNow'
 import { formatDate, formatTime } from '../../lib/utils'
 
@@ -382,6 +382,7 @@ function CreateExamModal({
 }) {
   const { t } = useI18n()
   const { profile } = useAuth()
+  const [type, setType] = useState<ExamType>('mcq_typed')
   const [title, setTitle] = useState('')
   const [subject, setSubject] = useState('')
   const [batchId, setBatchId] = useState('')
@@ -391,6 +392,7 @@ function CreateExamModal({
 
   useEffect(() => {
     if (!open) {
+      setType('mcq_typed')
       setTitle('')
       setSubject('')
       setBatchId('')
@@ -416,13 +418,14 @@ function CreateExamModal({
     const { data, error: insertError } = await supabase
       .from('exams')
       .insert({
-        type: 'mcq_typed',
+        type,
         title: title.trim(),
         subject: subject.trim() || null,
         batch_id: batchId || null,
         duration_min: Math.round(minutes),
         status: 'draft',
         result_policy: 'after_close',
+        shuffle_options: type === 'mcq_pdf' ? false : true,
         created_by: profile.id,
       })
       .select('id')
@@ -457,24 +460,37 @@ function CreateExamModal({
         <div>
           <span className="mb-1.5 block text-[13px] font-medium text-ink">{t('exams.type')}</span>
           <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-md border border-pine/40 bg-pine-soft px-3 py-2.5">
-              <p className="text-[13px] font-medium text-pine">{t('exams.typeTyped')}</p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-soft">
-                {t('exams.typeTypedHint')}
-              </p>
-            </div>
-            <div className="rounded-md border border-line bg-surface-2 px-3 py-2.5 opacity-60">
-              <p className="text-[13px] font-medium text-ink-soft">{t('exams.typePdf')}</p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-faint">
-                {t('exams.typePdfHint')}
-              </p>
-            </div>
-            <div className="rounded-md border border-line bg-surface-2 px-3 py-2.5 opacity-60">
-              <p className="text-[13px] font-medium text-ink-soft">{t('exams.typeWritten')}</p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-faint">
-                {t('exams.typeWrittenHint')}
-              </p>
-            </div>
+            {(
+              [
+                { value: 'mcq_typed' as const, label: 'exams.typeTyped', hint: 'exams.typeTypedHint' },
+                { value: 'mcq_pdf' as const, label: 'exams.typePdf', hint: 'exams.typePdfHint' },
+                { value: 'written' as const, label: 'exams.typeWritten', hint: 'exams.typeWrittenHint' },
+              ] as const
+            ).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={type === option.value}
+                onClick={() => setType(option.value)}
+                className={
+                  type === option.value
+                    ? 'rounded-md border border-pine/40 bg-pine-soft px-3 py-2.5 text-left'
+                    : 'rounded-md border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2'
+                }
+              >
+                <p
+                  className={
+                    type === option.value
+                      ? 'text-[13px] font-medium text-pine'
+                      : 'text-[13px] font-medium text-ink'
+                  }
+                >
+                  {t(option.label)}
+                </p>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-ink-soft">{t(option.hint)}</p>
+              </button>
+            ))}
+
           </div>
         </div>
 

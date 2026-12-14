@@ -98,8 +98,11 @@ export function StudentExamEntry() {
   const remaining = attempt?.server_deadline
     ? Math.floor((new Date(attempt.server_deadline).getTime() - now) / 1000)
     : null
-  const canStart = exam.status === 'published' && phase === 'live' && exam.type === 'mcq_typed'
-  const typeUnavailable = exam.type !== 'mcq_typed'
+  const canStart =
+    exam.status === 'published' &&
+    phase === 'live' &&
+    (exam.type === 'mcq_typed' || exam.type === 'mcq_pdf' || exam.type === 'written')
+  const typeUnavailable = false
 
   return (
     <div className="space-y-6">

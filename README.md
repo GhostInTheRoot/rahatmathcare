@@ -4,10 +4,11 @@ A private exam portal for a mathematics coaching centre: timed MCQ and written
 exams, anti-cheating signals, a student result panel, and a teacher control
 panel. Built to run entirely on free tiers.
 
-**Status: Phase 2 of 6 — typed MCQ exams.** Accounts, database schema,
-permissions, bilingual UI, both dashboards, the typed MCQ builder, the timed
-exam runner, server-side grading and result review are in place. The PDF crop
-tool, student management, written grading queue and proctoring screens arrive in
+**Status: Phase 3 of 6 — PDF MCQ papers, student management and CSV imports.**
+Accounts, database schema, permissions, bilingual UI, both dashboards, typed and
+PDF-cropped MCQ builder, the timed exam runner, server-side grading, result
+review, the student roster (accounts, PIN resets, batches) and CSV import for
+students and questions are in place. Written grading and proctoring arrive in
 the next phases (see roadmap).
 
 ---
@@ -39,12 +40,20 @@ npm install
    `supabase/migrations/0001_init.sql`, and run it.
 3. Run `supabase/migrations/0002_typed_mcq.sql` the same way. It adds server-side
    grading, the exam runner functions, result-release rules, the question bank
-   columns and the audit trail. Run the migrations in order; both can be re-run
-   safely.
-4. In **Authentication → Providers → Email**, decide about email confirmation:
+   columns and the audit trail. Run the migrations in order; all three can be
+   re-run safely.
+4. Run `supabase/migrations/0003_pdf_mcq.sql`. It lets `start_attempt` deliver
+   `mcq_pdf` papers (keeping option order fixed for cropped questions) and adds
+   the roster indexes used by the Students page.
+5. Deploy the student-admin function. Install the [Supabase CLI](https://supabase.com/docs/guides/cli),
+   link the project (`supabase link --project-ref <ref>`), then run
+   `supabase functions deploy admin-students`. Supabase injects
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; do not
+   put the service role key in `.env.local` for the app.
+6. In **Authentication → Providers → Email**, decide about email confirmation:
    - for the simplest setup, turn **Confirm email** off;
    - or leave it on and confirm the teacher's email during setup.
-5. Copy **Project URL** and the **anon public** key from **Settings → API**.
+7. Copy **Project URL** and the **anon public** key from **Settings → API**.
 
 ## 3. Configure the app
 
@@ -96,7 +105,9 @@ trigger `handle_new_user`, not only in the UI.
 
 **Students** — log in with a short code and PIN. No email address is needed. The
 app turns `code` into `stu-code@students.rahatmathcare.app` internally. The
-teacher's student-management screen (phase 3) will create and reset these.
+**Students** screen creates the auth user through the `admin-students` Edge
+Function, so the service role key never reaches the browser. Teachers can edit
+details, reset a PIN, deactivate an account or move a student between batches.
 
 **Demo student + demo exam** — useful for training and for checking the flow
 before a real exam. Keep them even after the portal is live.
@@ -143,6 +154,52 @@ The teacher flow lives under **Exams** and **Question bank**.
 The score column is `null` in the database until the policy allows release, and
 answer review is served by `get_attempt_result`, so a hidden result cannot be
 read from the browser. One attempt per exam is enforced by a unique index.
+
+---
+
+## PDF MCQ papers
+
+PDF papers keep the printed layout. The teacher uploads a scanned question
+paper, picks a page and drags a box around one question plus its choices.
+
+1. **Create a draft** — Exams → *New exam* → choose *PDF-based MCQ*.
+2. **Crop questions** — open the draft → **Add from PDF**. The PDF stays on the
+   device; only the cropped PNG is uploaded to the `exam-media` bucket.
+3. **Set the key** — choose **A–D** for the correct choice and enter the marks.
+   Choices are letter-only, so every crop shows its own printed labels.
+4. **Publish and sit** — students see the crop as the question image and answer
+   with a letter. Delivery, autosave, grading and result release use the same
+   server functions as typed MCQs.
+
+`pdfjs-dist` is loaded only when the crop tool opens, and its worker is bundled
+separately; the main student bundle does not pay for it. Option shuffling is
+disabled for PDF papers because the letters are printed inside the image.
+
+---
+
+## Students, batches and CSV imports
+
+The **Students** page lists every account with search, batch and status
+filters, plus active/deactivated counts.
+
+- **Add / edit a student** — name, unique code (`a–z`, `0–9`, `.`, `_`, `-`;
+  2–32 characters), a PIN of at least six characters, and a batch.
+- **Reset PIN / activate / deactivate** — changes go through the
+  `admin-students` Edge Function and take effect immediately.
+- **New batch** — batches group students for exams and assignments.
+
+**Student CSV** columns: `name, code, pin, batch`. The batch must match an
+existing batch name. The file is checked in the browser first; only valid rows
+are sent, one function call per row. Download the template from the import
+dialog.
+
+**Question CSV** columns: `stem, option_a–option_f, correct, marks,
+explanation, topic, tags, difficulty` (`tags` separated by `|` or `;`,
+`difficulty` 1–5). Import into the open exam or into the question bank.
+Empty option columns are skipped and the remaining choices are renumbered
+A, B, C…, with the key moved to match. Invalid rows are listed and skipped.
+
+Both imports reject files larger than 1 MB.
 
 ---
 
@@ -193,6 +250,7 @@ not rely on a free project as the only copy of a term's results.
 | `npm run dev` | Local development |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
+| `npm run test` | Vitest: CSV parsing/validation and a PGlite run of migrations 0001–0003 |
 | `npm run lint` | Oxlint |
 | `npm run seed:demo` | Idempotent demo accounts, batch and exam |
 | `npm run ping` | Keep-alive request against the database |
@@ -205,14 +263,17 @@ not rely on a free project as the only copy of a term's results.
 src/
   auth/            session provider + role guards
   components/
-    exam/          shared question editor + image upload
+    exam/          question editor, PDF cropper, question CSV import, image upload
+    students/      student CSV import dialog
     layout/        sidebar + mobile drawer shell
     ui/            buttons, inputs, modals, cards, badges, logo, language toggle
   i18n/            English + Bangla dictionaries and provider
-  lib/             Supabase client, types, RPC wrappers, exam/media helpers
+  lib/             Supabase client, types, RPC wrappers, exam/media/admin/CSV helpers
   pages/           landing, login, setup, student/*, teacher/*
-supabase/migrations/0001_init.sql
-supabase/migrations/0002_typed_mcq.sql
+supabase/
+  migrations/      0001_init.sql, 0002_typed_mcq.sql, 0003_pdf_mcq.sql
+  functions/       admin-students (service-role student account management)
+tests/             Vitest + PGlite migration checks and CSV unit tests
 scripts/           demo seed, keep-alive ping
 .github/workflows/ keep-alive action
 ```
@@ -237,6 +298,13 @@ scripts/           demo seed, keep-alive ping
 - `exam-media` is a **public-read** bucket so question images can be shown
   without signed URLs. Never upload answer keys, student work or anything
   private there — those belong in the private `answer-sheets` bucket.
+- The service role key exists only as a Supabase Edge Function environment
+  variable (`admin-students`). The function verifies the caller's JWT with the
+  anon key and checks `profiles.role = 'teacher'` before creating, updating,
+  resetting or deactivating a student account. It is never bundled into `src/`.
+- PDF papers are delivered through the same `start_attempt` function. The
+  browser receives the cropped image and letter-only choices, never the correct
+  option or explanation.
 - Pages carry a `noindex` meta tag and `robots.txt` disallows crawlers. That
   keeps the portal out of search results but is not access control; the RLS
   policies are.
@@ -247,7 +315,8 @@ scripts/           demo seed, keep-alive ping
 2. **Typed MCQ** — question builder, image questions, question bank, timed
    runner with autosave/offline queue, server-side grading, result policies,
    student review, teacher results, audit trail ✅
-3. PDF MCQ with the visual crop tool; student management; CSV imports
+3. **PDF MCQ, students and CSV** — visual PDF crop tool, student roster with
+   service-role account management, batches, student/question CSV imports ✅
 4. Written exams with photographed answers, grading queue
 5. Proctoring events, live monitor, violation review, approved retakes
 6. Analytics, mistake notebook, printable/shareable results, export/backup,
@@ -262,6 +331,13 @@ scripts/           demo seed, keep-alive ping
 - **“That action did not work” on publish/release** — the RPC from `0002` is
   missing or was not re-run after an update. Re-run
   `supabase/migrations/0002_typed_mcq.sql`.
+- **Students page says the admin function is missing** — deploy it with
+  `supabase functions deploy admin-students`, then reload. The function needs
+  the project's built-in `SUPABASE_*` environment variables; no manual secrets.
+- **PDF papers refuse to start** — `0003_pdf_mcq.sql` has not been run. It
+  replaces `start_attempt` with the version that accepts `mcq_pdf`.
+- **A PDF crop saves but the image is missing** — the `exam-media` bucket or its
+  teacher-write policy is absent; re-run `0001_init.sql`.
 - **Runner says “Not saved”** — the device is offline or the Supabase request
   failed. Answers stay in `localStorage`; the runner retries when the connection
   returns and submits automatically at the deadline.

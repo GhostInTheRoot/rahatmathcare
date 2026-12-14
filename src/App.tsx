@@ -23,6 +23,7 @@ import { QuestionBank } from './pages/teacher/QuestionBank'
 import { TeacherAttemptDetail } from './pages/teacher/TeacherAttemptDetail'
 import { TeacherExams } from './pages/teacher/TeacherExams'
 import { TeacherResults } from './pages/teacher/TeacherResults'
+import { TeacherStudents } from './pages/teacher/TeacherStudents'
 
 export default function App() {
   return (
@@ -54,7 +55,7 @@ export default function App() {
                   <Route path="exams" element={<TeacherExams />} />
                   <Route path="exams/:examId" element={<ExamEditor />} />
                   <Route path="question-bank" element={<QuestionBank />} />
-                  <Route path="students" element={<ComingSoon titleKey="nav.students" />} />
+                  <Route path="students" element={<TeacherStudents />} />
                   <Route path="results" element={<TeacherResults />} />
                   <Route path="results/:attemptId" element={<TeacherAttemptDetail />} />
                   <Route path="settings" element={<ComingSoon titleKey="nav.settings" />} />

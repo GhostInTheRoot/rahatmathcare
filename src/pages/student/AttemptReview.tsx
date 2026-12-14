@@ -189,7 +189,8 @@ function BackLink() {
 
 function ReviewCard({ question, index }: { question: ReviewQuestion; index: number }) {
   const { t } = useI18n()
-  const skipped = question.selected_option === null
+  const isWritten = question.type === 'written'
+  const skipped = isWritten ? (!question.text_answer && !question.photo_path) : question.selected_option === null
   const tone = question.is_correct ? 'correct' : skipped ? 'skipped' : 'wrong'
 
   return (
@@ -200,20 +201,14 @@ function ReviewCard({ question, index }: { question: ReviewQuestion; index: numb
             {t('editor.questionN', { n: index + 1 })}
           </p>
           <div className="flex items-center gap-2">
-            <Badge tone={tone === 'correct' ? 'pine' : tone === 'wrong' ? 'danger' : 'neutral'}>
-              {tone === 'correct' ? (
-                <Check size={11} strokeWidth={2.5} />
-              ) : tone === 'wrong' ? (
-                <X size={11} strokeWidth={2.5} />
-              ) : (
-                <Clock3 size={11} strokeWidth={2} />
-              )}
-              {tone === 'correct'
-                ? t('results.correct')
-                : tone === 'wrong'
-                  ? t('results.wrong')
-                  : t('results.skipped')}
-            </Badge>
+            {isWritten ? (
+              <Badge tone={question.awarded_marks > 0 ? 'pine' : 'neutral'}>{t('question.typeWritten')}</Badge>
+            ) : (
+              <Badge tone={tone === 'correct' ? 'pine' : tone === 'wrong' ? 'danger' : 'neutral'}>
+                {tone === 'correct' ? <Check size={11} strokeWidth={2.5} /> : tone === 'wrong' ? <X size={11} strokeWidth={2.5} /> : <Clock3 size={11} strokeWidth={2} />}
+                {tone === 'correct' ? t('results.correct') : tone === 'wrong' ? t('results.wrong') : t('results.skipped')}
+              </Badge>
+            )}
             <span className="tnum text-[11.5px] text-ink-faint">
               {t('exam.marks', { n: question.awarded_marks })} / {question.marks}
             </span>
@@ -234,6 +229,14 @@ function ReviewCard({ question, index }: { question: ReviewQuestion; index: numb
             />
           ) : null}
 
+          {isWritten ? (
+            <div className="space-y-2 rounded-md border border-line bg-surface-2/50 px-3.5 py-3">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-faint">{t('tresults.writtenAnswer')}</p>
+              {question.text_answer?.trim() ? <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-ink">{question.text_answer}</p> : <p className="text-[12.5px] text-ink-faint">{t('tresults.noWrittenAnswer')}</p>}
+              {question.photo_path ? <p className="text-[12px] text-ink-faint">{t('tresults.photoAnswer')}</p> : null}
+              {question.teacher_note ? <p className="text-[12.5px] text-ink-soft"><span className="font-medium">{t('tresults.teacherNote')}:</span> {question.teacher_note}</p> : null}
+            </div>
+          ) : (
           <ul className="space-y-2">
             {question.options.map((option) => {
               const isCorrect = option.key === question.correct_option
@@ -297,6 +300,7 @@ function ReviewCard({ question, index }: { question: ReviewQuestion; index: numb
               )
             })}
           </ul>
+          )}
 
           {question.explanation ? (
             <div className="rounded-md border border-line bg-surface-2/60 px-3.5 py-2.5">

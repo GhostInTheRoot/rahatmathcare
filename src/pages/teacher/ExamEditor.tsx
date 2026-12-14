@@ -7,11 +7,15 @@ import {
   Library,
   Pencil,
   Plus,
+  Scissors,
   Trash2,
+  Upload,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
+import { PdfQuestionBuilder } from '../../components/exam/PdfQuestionBuilder'
+import { QuestionCsvImport } from '../../components/exam/QuestionCsvImport'
 import { QuestionEditor } from '../../components/exam/QuestionEditor'
 import { Badge } from '../../components/ui/Badge'
 import { Button, buttonClass } from '../../components/ui/Button'
@@ -31,8 +35,6 @@ import { formatDate, formatTime } from '../../lib/utils'
 import { StatusPill } from './TeacherExams'
 
 type ConfirmKind = 'close' | 'release'
-
-const sampleOption = (text: string | null) => text?.trim() || '—'
 
 export function ExamEditor() {
   const { examId } = useParams<{ examId: string }>()
@@ -69,6 +71,8 @@ export function ExamEditor() {
   }>({ open: false, question: null })
   const [deleting, setDeleting] = useState<ExamQuestion | null>(null)
   const [bankOpen, setBankOpen] = useState(false)
+  const [pdfOpen, setPdfOpen] = useState(false)
+  const [csvOpen, setCsvOpen] = useState(false)
 
   const loadQuestions = useCallback(async () => {
     if (!supabase || !examId) return [] as ExamQuestion[]
@@ -114,7 +118,7 @@ export function ExamEditor() {
     setInstructions(row.instructions ?? '')
     setPolicy(row.result_policy)
     setShuffleQuestions(row.shuffle_questions)
-    setShuffleOptions(row.shuffle_options)
+    setShuffleOptions(row.type === 'mcq_pdf' ? false : row.shuffle_options)
     setBatches((batchResult.data ?? []) as Batch[])
 
     try {
@@ -167,7 +171,7 @@ export function ExamEditor() {
         instructions: instructions.trim() || null,
         result_policy: policy,
         shuffle_questions: shuffleQuestions,
-        shuffle_options: shuffleOptions,
+        shuffle_options: exam.type === 'mcq_pdf' ? false : shuffleOptions,
       })
       .eq('id', exam.id)
 
@@ -187,7 +191,7 @@ export function ExamEditor() {
       instructions: instructions.trim() || null,
       result_policy: policy,
       shuffle_questions: shuffleQuestions,
-      shuffle_options: shuffleOptions,
+      shuffle_options: exam.type === 'mcq_pdf' ? false : shuffleOptions,
     })
     setNotice(t('editor.saved'))
     window.setTimeout(() => setNotice(null), 2500)
@@ -386,15 +390,27 @@ export function ExamEditor() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px] lg:items-start">
         <Card>
-          <CardHeader title={t('editor.questions')} description={t('editor.questionsHint')} />
+          <CardHeader
+            title={t('editor.questions')}
+            description={
+              exam.type === 'mcq_pdf' ? t('editor.questionsHintPdf') : t('editor.questionsHint')
+            }
+          />
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+            {exam.type === 'mcq_pdf' ? (
+              <Button size="sm" onClick={() => setPdfOpen(true)} disabled={closed}>
+                <Scissors size={14} strokeWidth={1.75} />
+                {t('pdf.add')}
+              </Button>
+            ) : null}
             <Button
               size="sm"
+              variant={exam.type === 'mcq_pdf' ? 'secondary' : 'primary'}
               onClick={() => setEditor({ open: true, question: null })}
               disabled={closed}
             >
               <Plus size={14} strokeWidth={2} />
-              {t('editor.addQuestion')}
+              {exam.type === 'mcq_pdf' ? t('editor.addTyped') : t('editor.addQuestion')}
             </Button>
             <Button
               size="sm"
@@ -404,6 +420,15 @@ export function ExamEditor() {
             >
               <Library size={14} strokeWidth={1.75} />
               {t('editor.fromBank')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setCsvOpen(true)}
+              disabled={closed}
+            >
+              <Upload size={14} strokeWidth={1.75} />
+              {t('qcsv.import')}
             </Button>
           </div>
 
@@ -415,87 +440,100 @@ export function ExamEditor() {
             />
           ) : (
             <ol className="divide-y divide-line">
-              {questions.map((question, index) => (
-                <li key={question.id} className="flex gap-3 px-4 py-4">
-                  <span className="tnum mt-0.5 grid size-7 shrink-0 place-items-center rounded border border-line bg-surface-2 text-[12px] font-medium text-ink-soft">
-                    {index + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[13.5px] leading-relaxed text-ink">
-                      {question.stem_text?.trim() || t('question.stem')}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-ink-faint">
-                      <span>
-                        {question.correct_option
-                          ? t('editor.correct', { letter: question.correct_option })
-                          : t('editor.noChoice')}
-                      </span>
-                      <span>{t('exam.marks', { n: question.marks })}</span>
-                      <span>
-                        {question.options
-                          .slice(0, 4)
-                          .map((option) => sampleOption(option.text))
-                          .join(' · ')}
-                      </span>
-                      {question.stem_image_path || question.options.some((o) => o.image_path) ? (
-                        <span className="inline-flex items-center gap-1">
-                          <ImageIcon size={11} strokeWidth={1.75} />
-                          {t('media.imageAlt')}
+              {questions.map((question, index) => {
+                const optionSample = question.options
+                  .map((option) => option.text?.trim())
+                  .filter((text): text is string => Boolean(text))
+                return (
+                  <li key={question.id} className="flex gap-3 px-4 py-4">
+                    <span className="tnum mt-0.5 grid size-7 shrink-0 place-items-center rounded border border-line bg-surface-2 text-[12px] font-medium text-ink-soft">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-[13.5px] leading-relaxed text-ink">
+                        {question.stem_text?.trim() ||
+                          (question.stem_image_path ? t('pdf.questionBadge') : t('question.stem'))}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-ink-faint">
+                        <span>
+                          {question.type === 'written'
+                            ? t('question.typeWritten')
+                            : question.correct_option
+                              ? t('editor.correct', { letter: question.correct_option })
+                              : t('editor.noChoice')}
                         </span>
+                        <span>{t('exam.marks', { n: question.marks })}</span>
+                        {optionSample.length > 0 ? (
+                          <span>{optionSample.slice(0, 4).join(' · ')}</span>
+                        ) : question.pdf_page ? (
+                          <span>
+                            {t('pdf.pageShort', { n: question.pdf_page })}
+                          </span>
+                        ) : null}
+                        {question.stem_image_path || question.options.some((o) => o.image_path) ? (
+                          <span className="inline-flex items-center gap-1">
+                            <ImageIcon size={11} strokeWidth={1.75} />
+                            {t('media.imageAlt')}
+                          </span>
+                        ) : null}
+                      </div>
+                      {question.stem_image_path ? (
+                        <img
+                          src={examMediaUrl(question.stem_image_path) ?? ''}
+                          alt={t('media.imageAlt')}
+                          className="mt-2 max-h-24 max-w-[220px] rounded border border-line bg-surface-2 object-contain"
+                        />
                       ) : null}
                     </div>
-                    {question.stem_image_path ? (
-                      <img
-                        src={examMediaUrl(question.stem_image_path) ?? ''}
-                        alt={t('media.imageAlt')}
-                        className="mt-2 max-h-24 max-w-[220px] rounded border border-line bg-surface-2 object-contain"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => void move(question, -1)}
-                        disabled={index === 0 || closed}
-                        className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
-                        title={t('editor.moveUp')}
-                      >
-                        <ArrowUp size={13} strokeWidth={2} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void move(question, 1)}
-                        disabled={index === questions.length - 1 || closed}
-                        className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
-                        title={t('editor.moveDown')}
-                      >
-                        <ArrowDown size={13} strokeWidth={2} />
-                      </button>
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => void move(question, -1)}
+                          disabled={index === 0 || closed}
+                          className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
+                          title={t('editor.moveUp')}
+                        >
+                          <ArrowUp size={13} strokeWidth={2} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void move(question, 1)}
+                          disabled={index === questions.length - 1 || closed}
+                          className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
+                          title={t('editor.moveDown')}
+                        >
+                          <ArrowDown size={13} strokeWidth={2} />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setEditor({ open: true, question })}
+                          disabled={closed || question.pdf_page !== null}
+                          className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
+                          title={
+                            question.pdf_page !== null
+                              ? t('pdf.editHint')
+                              : t('editor.editQuestion')
+                          }
+                        >
+                          <Pencil size={13} strokeWidth={1.75} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleting(question)}
+                          disabled={closed}
+                          className="grid size-7 place-items-center rounded text-ink-faint hover:bg-danger-soft hover:text-danger disabled:opacity-30"
+                          title={t('editor.deleteQuestion')}
+                        >
+                          <Trash2 size={13} strokeWidth={1.75} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setEditor({ open: true, question })}
-                        disabled={closed}
-                        className="grid size-7 place-items-center rounded text-ink-faint hover:bg-surface-2 hover:text-ink disabled:opacity-30"
-                        title={t('editor.editQuestion')}
-                      >
-                        <Pencil size={13} strokeWidth={1.75} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleting(question)}
-                        disabled={closed}
-                        className="grid size-7 place-items-center rounded text-ink-faint hover:bg-danger-soft hover:text-danger disabled:opacity-30"
-                        title={t('editor.deleteQuestion')}
-                      >
-                        <Trash2 size={13} strokeWidth={1.75} />
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ol>
           )}
         </Card>
@@ -617,12 +655,18 @@ export function ExamEditor() {
               <label className="flex items-center gap-2 text-[12.5px] text-ink">
                 <input
                   type="checkbox"
-                  checked={shuffleOptions}
+                  checked={exam.type === 'mcq_pdf' ? false : shuffleOptions}
+                  disabled={exam.type === 'mcq_pdf'}
                   onChange={(event) => setShuffleOptions(event.target.checked)}
                   className="size-3.5 accent-[var(--color-pine)]"
                 />
                 {t('editor.shuffleOptions')}
               </label>
+              {exam.type === 'mcq_pdf' ? (
+                <p className="text-[11.5px] leading-relaxed text-ink-faint">
+                  {t('editor.shufflePdfNote')}
+                </p>
+              ) : null}
             </div>
 
             {detailsError ? <p className="text-[12.5px] text-danger">{detailsError}</p> : null}
@@ -646,7 +690,25 @@ export function ExamEditor() {
         examId={exam.id}
         nextPosition={nextQuestionPosition(questions)}
         initial={editor.question}
+        questionType={exam.type === 'written' ? 'written' : 'mcq'}
         onSaved={() => void afterQuestionsChanged()}
+      />
+
+      <PdfQuestionBuilder
+        open={pdfOpen}
+        onClose={() => setPdfOpen(false)}
+        examId={exam.id}
+        nextPosition={nextQuestionPosition(questions)}
+        onSaved={() => void afterQuestionsChanged()}
+      />
+
+      <QuestionCsvImport
+        open={csvOpen}
+        onClose={() => setCsvOpen(false)}
+        target="exam"
+        examId={exam.id}
+        startPosition={nextQuestionPosition(questions)}
+        onImported={() => void afterQuestionsChanged()}
       />
 
       <BankPicker

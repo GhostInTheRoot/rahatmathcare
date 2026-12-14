@@ -29,6 +29,7 @@ interface QuestionEditorProps {
   examId?: string
   nextPosition?: number
   initial?: ExamQuestion | QuestionBankItem | null
+  questionType?: 'mcq' | 'written'
   onSaved: () => void
 }
 
@@ -47,11 +48,13 @@ export function QuestionEditor({
   examId,
   nextPosition = 0,
   initial,
+  questionType = 'mcq',
   onSaved,
 }: QuestionEditorProps) {
   const { t } = useI18n()
   const formId = useId()
   const [draft, setDraft] = useState<QuestionDraft>(() => emptyQuestion())
+  const [qType, setQType] = useState<'mcq' | 'written'>(questionType)
   const [saveToBank, setSaveToBank] = useState(false)
   const [showBankFields, setShowBankFields] = useState(target === 'bank')
   const [error, setError] = useState<string | null>(null)
@@ -59,11 +62,14 @@ export function QuestionEditor({
 
   useEffect(() => {
     if (!open) return
-    setDraft(initial ? draftFromQuestion(initial) : emptyQuestion())
+    const base = initial ? draftFromQuestion(initial) : emptyQuestion()
+    const nextType = (initial?.type === 'written' ? 'written' : questionType)
+    setQType(nextType)
+    setDraft(base)
     setSaveToBank(false)
     setShowBankFields(target === 'bank')
     setError(null)
-  }, [open, initial, target])
+  }, [open, initial, target, questionType])
 
   const mediaFolder = examId ?? 'bank'
   const isBankItem = initial && 'tags' in initial
@@ -81,21 +87,24 @@ export function QuestionEditor({
 
   async function save() {
     if (!supabase) return
-    const validation = validateQuestionDraft(draft)
-    if (validation) {
-      setError(t(validationKeys[validation]))
-      return
+    if (qType === 'written') {
+      if (!draft.stem_text.trim() && !draft.stem_image_path) { setError(t('question.stemRequired')); return }
+      if (!Number.isFinite(draft.marks) || draft.marks <= 0) { setError(t('question.marksInvalid')); return }
+    } else {
+      const validation = validateQuestionDraft(draft)
+      if (validation) { setError(t(validationKeys[validation])); return }
     }
 
     setSaving(true)
     setError(null)
 
+    const isWritten = qType === 'written'
     const base = {
-      type: 'mcq' as const,
+      type: (isWritten ? 'written' : 'mcq') as 'mcq' | 'written',
       stem_text: draft.stem_text.trim() || null,
       stem_image_path: draft.stem_image_path,
-      options: draftOptions(draft),
-      correct_option: draftCorrectOption(draft),
+      options: isWritten ? [] : draftOptions(draft),
+      correct_option: isWritten ? null : draftCorrectOption(draft),
       explanation: draft.explanation.trim() || null,
       marks: draft.marks,
     }
@@ -211,7 +220,12 @@ export function QuestionEditor({
           onChange={(path) => patch({ stem_image_path: path })}
         />
 
-        <fieldset>
+        {qType === 'written' ? (
+          <p className="rounded-md border border-line bg-surface-2 px-3 py-2.5 text-[12.5px] text-ink-soft">
+            {t('editor.writtenHint')}
+          </p>
+        ) : (
+          <fieldset>
           <legend className="text-[13px] font-medium text-ink">{t('question.options')}</legend>
           <p className="mt-0.5 text-[12px] text-ink-faint">{t('question.optionsHint')}</p>
 
@@ -323,6 +337,7 @@ export function QuestionEditor({
             </span>
           </div>
         </fieldset>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-[110px_1fr]">
           <Field label={t('question.marks')} htmlFor={`${formId}-marks`}>

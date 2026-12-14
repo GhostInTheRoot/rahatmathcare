@@ -52,9 +52,11 @@ async function compressImage(file: File): Promise<Blob> {
 export async function uploadExamImage(file: File, examId: string): Promise<string> {
   if (!supabase) throw new Error('NOT_CONFIGURED')
   if (!ACCEPTED.includes(file.type)) throw new Error('IMAGE_TYPE')
-  if (file.size > MAX_EXAM_IMAGE_BYTES) throw new Error('IMAGE_TOO_LARGE')
+  // Allow larger source images/canvas exports; compression below enforces the final limit.
+  if (file.size > MAX_EXAM_IMAGE_BYTES * 8) throw new Error('IMAGE_TOO_LARGE')
 
   const blob = await compressImage(file)
+  if (blob.size > MAX_EXAM_IMAGE_BYTES) throw new Error('IMAGE_TOO_LARGE')
   const type = blob.type === 'image/webp' ? 'image/webp' : file.type
   const path = `${examId}/${crypto.randomUUID()}.${extensionFor(type)}`
 
@@ -71,3 +73,35 @@ export async function removeExamImage(path: string): Promise<void> {
   if (!supabase || !path) return
   await supabase.storage.from('exam-media').remove([path])
 }
+
+const ANSWER_ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
+
+export async function uploadAnswerSheet(file: File, attemptId: string, questionId: string): Promise<string> {
+  if (!supabase) throw new Error('NOT_CONFIGURED')
+  if (!ANSWER_ACCEPTED.includes(file.type)) throw new Error('IMAGE_TYPE')
+  if (file.size > 10 * 1024 * 1024) throw new Error('IMAGE_TOO_LARGE')
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('NOT_AUTHENTICATED')
+
+  const blob = await compressImage(file)
+  if (blob.size > 10 * 1024 * 1024) throw new Error('IMAGE_TOO_LARGE')
+  const type = blob.type === 'image/webp' ? 'image/webp' : (ACCEPTED.includes(file.type) ? file.type : 'image/jpeg')
+  const path = `${user.id}/${attemptId}/${questionId}-${Date.now()}.${extensionFor(type)}`
+
+  const { error } = await supabase.storage.from('answer-sheets').upload(path, blob, {
+    contentType: type,
+    cacheControl: '3600',
+    upsert: true,
+  })
+  if (error) throw error
+  return path
+}
+
+export async function signedAnswerSheetUrl(path: string | null | undefined): Promise<string | null> {
+  if (!path || !supabase) return null
+  const { data, error } = await supabase.storage.from('answer-sheets').createSignedUrl(path, 3600)
+  if (error || !data?.signedUrl) return null
+  return data.signedUrl
+}
+
