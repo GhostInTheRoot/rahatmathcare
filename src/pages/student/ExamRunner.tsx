@@ -18,6 +18,7 @@ import { useI18n } from '../../i18n'
 import {
   ApiError,
   errorTranslationKey,
+  recordProctorEvent,
   saveAnswer,
   startAttempt,
   submitAttempt,
@@ -118,6 +119,7 @@ export function ExamRunner() {
 
   const deadlineRef = useRef(0)
   const pendingRef = useRef<Map<string, PendingAnswer>>(new Map())
+  const lastEventRef = useRef<Record<string, number>>({})
   const flushingRef = useRef(false)
   const submittedRef = useRef(false)
   const paperRef = useRef<StartAttemptInProgress | null>(null)
@@ -331,20 +333,29 @@ export function ExamRunner() {
   }, [paper])
 
   useEffect(() => {
-    if (!paper) return
+    if (!paper || submittedRef.current) return
+    const attemptId = paper.attempt_id
 
-    let lastLogged = 0
-    const logFocus = () => {
-      if (Date.now() - lastLogged < 30_000) return
-      lastLogged = Date.now()
-      void supabase
-        ?.from('proctor_events')
-        .insert({ attempt_id: paper.attempt_id, type: 'tab_blur' })
+    const report = (type: 'tab_blur' | 'fullscreen_exit' | 'copy' | 'paste' | 'right_click' | 'print' | 'offline', meta: Record<string, unknown> = {}) => {
+      if (submittedRef.current) return
+      const now = Date.now()
+      const last = lastEventRef.current[type] ?? 0
+      if (now - last < 5000) return
+      lastEventRef.current[type] = now
+      void recordProctorEvent(attemptId, type, { ...meta, at: new Date(now).toISOString() }).catch(() => {
+        // fallback best-effort insert (RLS allows own live attempt)
+        void supabase?.from('proctor_events').insert({ attempt_id: attemptId, type, meta })
+      })
     }
 
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden') logFocus()
-    }
+    const onVisibility = () => { if (document.visibilityState === 'hidden') report('tab_blur', { visibility: document.visibilityState }) }
+    const onBlur = () => report('tab_blur', { reason: 'window_blur' })
+    const onFullscreen = () => { if (!document.fullscreenElement) report('fullscreen_exit') }
+    const onCopy = () => report('copy')
+    const onPaste = () => report('paste')
+    const onContextMenu = () => report('right_click')
+    const onBeforePrint = () => report('print')
+    const onOfflineEvent = () => report('offline')
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (submittedRef.current) return
       event.preventDefault()
@@ -352,11 +363,23 @@ export function ExamRunner() {
     }
 
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('blur', logFocus)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    document.addEventListener('copy', onCopy)
+    document.addEventListener('paste', onPaste)
+    document.addEventListener('contextmenu', onContextMenu)
+    window.addEventListener('beforeprint', onBeforePrint)
+    window.addEventListener('offline', onOfflineEvent)
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('blur', logFocus)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('fullscreenchange', onFullscreen)
+      document.removeEventListener('copy', onCopy)
+      document.removeEventListener('paste', onPaste)
+      document.removeEventListener('contextmenu', onContextMenu)
+      window.removeEventListener('beforeprint', onBeforePrint)
+      window.removeEventListener('offline', onOfflineEvent)
       window.removeEventListener('beforeunload', onBeforeUnload)
     }
   }, [paper])

@@ -50,12 +50,20 @@ interface AnswerRow {
   teacher_note: string | null
 }
 
+interface ProctorEventRow {
+  id: number
+  type: string
+  created_at: string
+  meta: Record<string, unknown> | null
+}
+
 export function TeacherAttemptDetail() {
   const { attemptId } = useParams<{ attemptId: string }>()
   const { t, language } = useI18n()
   const [attempt, setAttempt] = useState<TeacherAttempt | null>(null)
   const [questions, setQuestions] = useState<ExamQuestion[]>([])
   const [answers, setAnswers] = useState<AnswerRow[]>([])
+  const [proctorEvents, setProctorEvents] = useState<ProctorEventRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({})
@@ -96,7 +104,7 @@ export function TeacherAttemptDetail() {
         return
       }
 
-      const [questionResult, answerResult] = await Promise.all([
+      const [questionResult, answerResult, eventResult] = await Promise.all([
         supabase!
           .from('exam_questions')
           .select('*')
@@ -106,6 +114,12 @@ export function TeacherAttemptDetail() {
           .from('attempt_answers')
           .select('question_id, selected_option, text_answer, photo_path, is_correct, awarded_marks, seconds_spent, teacher_note')
           .eq('attempt_id', attemptId),
+        supabase!
+          .from('proctor_events')
+          .select('id, type, created_at, meta')
+          .eq('attempt_id', attemptId)
+          .order('created_at', { ascending: false })
+          .limit(100),
       ])
 
       if (cancelled) return
@@ -116,6 +130,7 @@ export function TeacherAttemptDetail() {
         const ans = (answerResult.data ?? []) as AnswerRow[]
         setQuestions(qs)
         setAnswers(ans)
+        setProctorEvents((eventResult.data ?? []) as ProctorEventRow[])
         const g: Record<string, { marks: string; note: string }> = {}
         for (const a of ans) {
           g[a.question_id] = {
@@ -364,6 +379,30 @@ export function TeacherAttemptDetail() {
         {!visible ? <p className="mt-2 text-[11.5px] text-ink-faint">{t('tresults.hidden')}</p> : null}
       </Card>
 
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[13px] font-medium text-ink">{t('proctor.title')}</p>
+            <p className="mt-0.5 text-[12px] text-ink-soft">{t('proctor.body')}</p>
+          </div>
+          <Badge tone={attempt.violation_count > 0 ? 'danger' : 'neutral'}>
+            {t('proctor.count', { n: attempt.violation_count })}
+          </Badge>
+        </div>
+        {proctorEvents.length === 0 ? (
+          <p className="mt-3 text-[12.5px] text-ink-faint">{t('proctor.empty')}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line rounded-md border border-line">
+            {proctorEvents.map((ev) => (
+              <li key={ev.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[12px]">
+                <span className="font-medium text-ink">{proctorLabel(t, ev.type)}</span>
+                <span className="tnum text-ink-faint">{formatDate(ev.created_at, language)} · {formatTime(ev.created_at, language)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
       {questions.length === 0 ? (
         <Card>
           <EmptyState title={t('editor.noQuestions')} description={t('editor.noQuestionsBody')} />
@@ -415,6 +454,21 @@ export function TeacherAttemptDetail() {
       </div>
     </div>
   )
+}
+
+function proctorLabel(t: ReturnType<typeof useI18n>['t'], type: string) {
+  const key = ({
+    tab_blur: 'proctor.tabBlur',
+    fullscreen_exit: 'proctor.fullscreenExit',
+    copy: 'proctor.copy',
+    paste: 'proctor.paste',
+    right_click: 'proctor.rightClick',
+    print: 'proctor.print',
+    devtools: 'proctor.devtools',
+    offline: 'proctor.offline',
+    second_device: 'proctor.secondDevice',
+  } as const)[type]
+  return key ? t(key) : type
 }
 
 function TeacherReviewCard({

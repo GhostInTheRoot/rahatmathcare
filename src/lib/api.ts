@@ -182,3 +182,15 @@ export function approveExamRetake(attemptId: string, note?: string | null) {
   })
 }
 
+export function recordProctorEvent(
+  attemptId: string,
+  type: 'tab_blur' | 'fullscreen_exit' | 'copy' | 'paste' | 'right_click' | 'print' | 'devtools' | 'offline' | 'second_device',
+  meta: Record<string, unknown> = {},
+) {
+  return callRpc<{ ok: boolean; violation_count?: number; flagged?: boolean }>('record_proctor_event', {
+    p_attempt_id: attemptId,
+    p_type: type,
+    p_meta: meta,
+  })
+}
+
