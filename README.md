@@ -342,7 +342,7 @@ scripts/           demo seed, keep-alive ping
    manual grading queue/detail, written result review ✅
 5. **Proctoring & retakes (in progress)** — basic proctoring event capture,
    violation count/flagging, teacher violation review, teacher-approved retakes
-   (archived attempt history preserved), exam archiving ✅ basics / live monitor pending
+   (archived attempt history preserved), exam archiving, live attempt monitor ✅
 6. **Analytics & polish (in progress)** — per-exam/question analytics (accuracy
    + time spent), printable/shareable result sheets/links, mistake notebook ✅
    basics / export/backup, fuller bilingual pass, polish pending

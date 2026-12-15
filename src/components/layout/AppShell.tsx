@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   ChartColumn,
   FileText,
@@ -44,6 +45,7 @@ const teacherNav: NavItem[] = [
   { to: '/teacher/students', label: 'nav.students', icon: Users },
   { to: '/teacher/results', label: 'nav.results', icon: ChartColumn },
   { to: '/teacher/analytics', label: 'nav.analytics', icon: BarChart3 },
+  { to: '/teacher/monitor', label: 'nav.monitor', icon: Activity },
   { to: '/teacher/settings', label: 'nav.settings', icon: Settings },
 ]
 
