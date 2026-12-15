@@ -724,6 +724,19 @@ export const en = {
   'auth.inactive': 'This account has been disabled. Please contact your teacher.',
   'auth.profileLoadFailed': 'Could not load your profile. Check your connection and try again.',
 
+  'student.noMistakesBody': 'Incorrect answers from released results will appear here so they can be revised.',
+
+  'mistakes.title': 'Mistake notebook',
+  'mistakes.subtitle': 'Review incorrect MCQ answers from released results so you can revise them.',
+  'mistakes.emptyTitle': 'No mistakes to review',
+  'mistakes.emptyBody': 'When your MCQ results are released, incorrect answers will appear here with the correct option.',
+  'mistakes.count': '{n} mistake(s) to review',
+  'mistakes.wrong': 'Incorrect',
+  'mistakes.yourAnswer': 'Your answer',
+  'mistakes.correctAnswer': 'Correct answer',
+  'mistakes.explanation': 'Explanation',
+  'mistakes.viewResult': 'View full result',
+
   'profile.account': 'Account',
   'profile.name': 'Name',
   'profile.code': 'Student code',

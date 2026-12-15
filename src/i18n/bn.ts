@@ -726,6 +726,19 @@ export const bn: Record<keyof typeof en, string> = {
   'auth.inactive': 'এই অ্যাকাউন্ট বন্ধ করা হয়েছে। শিক্ষকের সঙ্গে যোগাযোগ করুন।',
   'auth.profileLoadFailed': 'প্রোফাইল লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
 
+  'student.noMistakesBody': 'প্রকাশিত ফলাফল থেকে ভুল উত্তরগুলো এখানে দেখা যাবে, যাতে আবার দেখা যায়।',
+
+  'mistakes.title': 'ভুলের খাতা',
+  'mistakes.subtitle': 'প্রকাশিত ফলাফল থেকে ভুল MCQ উত্তরগুলো দেখে পুনরায় শিখুন।',
+  'mistakes.emptyTitle': 'পর্যালোচনার জন্য কোনো ভুল নেই',
+  'mistakes.emptyBody': 'আপনার MCQ ফলাফল প্রকাশ হলে ভুল উত্তরগুলো এখানে সঠিক উত্তরসহ দেখা যাবে।',
+  'mistakes.count': 'পর্যালোচনার জন্য {n}টি ভুল',
+  'mistakes.wrong': 'ভুল',
+  'mistakes.yourAnswer': 'আপনার উত্তর',
+  'mistakes.correctAnswer': 'সঠিক উত্তর',
+  'mistakes.explanation': 'ব্যাখ্যা',
+  'mistakes.viewResult': 'পূর্ণ ফলাফল দেখুন',
+
   'profile.account': 'অ্যাকাউন্ট',
   'profile.name': 'নাম',
   'profile.code': 'শিক্ষার্থী কোড',

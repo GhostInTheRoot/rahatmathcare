@@ -15,6 +15,7 @@ import { StudentExamEntry } from './pages/student/StudentExamEntry'
 import { StudentExams } from './pages/student/StudentExams'
 import { StudentProfile } from './pages/student/StudentProfile'
 import { StudentResults } from './pages/student/StudentResults'
+import { StudentMistakes } from './pages/student/StudentMistakes'
 import { AttemptReview } from './pages/student/AttemptReview'
 import { ExamRunner } from './pages/student/ExamRunner'
 import { SharedResult } from './pages/SharedResult'
@@ -47,7 +48,7 @@ export default function App() {
                   <Route path="exams/:examId/run" element={<ExamRunner />} />
                   <Route path="results" element={<StudentResults />} />
                   <Route path="results/:attemptId" element={<AttemptReview />} />
-                  <Route path="mistakes" element={<ComingSoon titleKey="nav.mistakes" />} />
+                  <Route path="mistakes" element={<StudentMistakes />} />
                   <Route path="profile" element={<StudentProfile />} />
                 </Route>
               </Route>
