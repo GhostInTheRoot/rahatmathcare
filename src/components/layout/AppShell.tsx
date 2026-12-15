@@ -2,6 +2,7 @@ import {
   Activity,
   BarChart3,
   ChartColumn,
+  Download,
   FileText,
   LayoutDashboard,
   Library,
@@ -46,6 +47,7 @@ const teacherNav: NavItem[] = [
   { to: '/teacher/results', label: 'nav.results', icon: ChartColumn },
   { to: '/teacher/analytics', label: 'nav.analytics', icon: BarChart3 },
   { to: '/teacher/monitor', label: 'nav.monitor', icon: Activity },
+  { to: '/teacher/export', label: 'nav.export', icon: Download },
   { to: '/teacher/settings', label: 'nav.settings', icon: Settings },
 ]
 

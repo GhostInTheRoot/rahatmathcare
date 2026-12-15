@@ -26,6 +26,7 @@ import { TeacherAttemptDetail } from './pages/teacher/TeacherAttemptDetail'
 import { TeacherExams } from './pages/teacher/TeacherExams'
 import { TeacherResults } from './pages/teacher/TeacherResults'
 import { TeacherStudents } from './pages/teacher/TeacherStudents'
+import { TeacherDataExport } from './pages/teacher/TeacherDataExport'
 import { TeacherLiveMonitor } from './pages/teacher/TeacherLiveMonitor'
 import { TeacherAnalytics } from './pages/teacher/TeacherAnalytics'
 
@@ -65,6 +66,7 @@ export default function App() {
                   <Route path="results/:attemptId" element={<TeacherAttemptDetail />} />
                   <Route path="analytics" element={<TeacherAnalytics />} />
                   <Route path="monitor" element={<TeacherLiveMonitor />} />
+                  <Route path="export" element={<TeacherDataExport />} />
                   <Route path="settings" element={<ComingSoon titleKey="nav.settings" />} />
                 </Route>
               </Route>

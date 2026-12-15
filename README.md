@@ -344,8 +344,8 @@ scripts/           demo seed, keep-alive ping
    violation count/flagging, teacher violation review, teacher-approved retakes
    (archived attempt history preserved), exam archiving, live attempt monitor ✅
 6. **Analytics & polish (in progress)** — per-exam/question analytics (accuracy
-   + time spent), printable/shareable result sheets/links, mistake notebook ✅
-   basics / export/backup, fuller bilingual pass, polish pending
+   + time spent), printable/shareable result sheets/links, mistake notebook,
+   CSV/JSON export + backup ✅ basics / fuller bilingual pass, polish pending
 
 ## Troubleshooting
 

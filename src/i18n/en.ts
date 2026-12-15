@@ -16,6 +16,7 @@ export const en = {
   'nav.settings': 'Settings',
   'nav.analytics': 'Analytics',
   'nav.monitor': 'Live monitor',
+  'nav.export': 'Export / backup',
   'nav.sectionStudent': 'Student',
   'nav.sectionTeacher': 'Teacher',
 
@@ -540,6 +541,17 @@ export const en = {
   'monitor.openAttempt': 'Open attempt',
   'monitor.emptyTitle': 'No live attempts',
   'monitor.emptyBody': 'Attempts in progress will appear here and refresh automatically.',
+
+  'export.title': 'Export & backup',
+  'export.subtitle': 'Download student and question data for safekeeping or transfer.',
+  'export.students': 'Student roster',
+  'export.studentsBody': '{n} student account(s)',
+  'export.questions': 'Question bank',
+  'export.questionsBody': '{n} question(s)',
+  'export.download': 'Download',
+  'export.backup': 'Full data backup',
+  'export.backupBody': 'Download batches, students and questions as a JSON snapshot.',
+  'export.backupNote': 'Keep this file private — it contains question keys and student details.',
 
   'proctor.title': 'Proctoring events',
   'proctor.body': 'Basic signals recorded during this attempt (tab switches, copy/paste, offline, etc.).',

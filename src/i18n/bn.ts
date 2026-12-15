@@ -18,6 +18,7 @@ export const bn: Record<keyof typeof en, string> = {
   'nav.settings': 'সেটিংস',
   'nav.analytics': 'বিশ্লেষণ',
   'nav.monitor': 'লাইভ মনিটর',
+  'nav.export': 'রপ্তানি / ব্যাকআপ',
   'nav.sectionStudent': 'শিক্ষার্থী',
   'nav.sectionTeacher': 'শিক্ষক',
 
@@ -542,6 +543,17 @@ export const bn: Record<keyof typeof en, string> = {
   'monitor.openAttempt': 'প্রচেষ্টা খুলুন',
   'monitor.emptyTitle': 'কোনো চলমান প্রচেষ্টা নেই',
   'monitor.emptyBody': 'চলমান প্রচেষ্টাগুলো এখানে দেখা যাবে এবং স্বয়ংক্রিয়ভাবে আপডেট হবে।',
+
+  'export.title': 'রপ্তানি ও ব্যাকআপ',
+  'export.subtitle': 'নিরাপদ রাখার বা স্থানান্তরের জন্য শিক্ষার্থী ও প্রশ্নের তথ্য ডাউনলোড করুন।',
+  'export.students': 'শিক্ষার্থী তালিকা',
+  'export.studentsBody': '{n}টি শিক্ষার্থী অ্যাকাউন্ট',
+  'export.questions': 'প্রশ্ন ব্যাংক',
+  'export.questionsBody': '{n}টি প্রশ্ন',
+  'export.download': 'ডাউনলোড',
+  'export.backup': 'সম্পূর্ণ তথ্য ব্যাকআপ',
+  'export.backupBody': 'ব্যাচ, শিক্ষার্থী ও প্রশ্ন JSON স্ন্যাপশট হিসেবে ডাউনলোড করুন।',
+  'export.backupNote': 'এই ফাইলটি গোপন রাখুন — এতে প্রশ্নের উত্তর ও শিক্ষার্থীর তথ্য আছে।',
 
   'proctor.title': 'প্রক্টরিং ইভেন্ট',
   'proctor.body': 'এই প্রচেষ্টার সময় রেকর্ড হওয়া সাধারণ সংকেত (ট্যাব বদল, কপি/পেস্ট, অফলাইন ইত্যাদি)।',
