@@ -4,12 +4,14 @@ A private exam portal for a mathematics coaching centre: timed MCQ and written
 exams, anti-cheating signals, a student result panel, and a teacher control
 panel. Built to run entirely on free tiers.
 
-**Status: Phase 4 of 6 — written exams with manual grading.**
+**Status: Phase 6 of 6 — polish and handover.**
 Accounts, database schema, permissions, bilingual UI, both dashboards, typed and
 PDF-cropped MCQ builder, the timed exam runner, server-side grading, result
 review, the student roster (accounts, PIN resets, batches), CSV import, written
 exam submission (typed answer + optional photo) and teacher manual grading are
-in place. Proctoring and analytics/polish arrive in the next phases (see roadmap).
+in place. Retakes, basic proctoring with a live monitor, analytics, mistake
+notebook, printable/shareable results, exam archiving and data export/backup
+are also included (see roadmap).
 
 ---
 
@@ -345,7 +347,7 @@ scripts/           demo seed, keep-alive ping
    (archived attempt history preserved), exam archiving, live attempt monitor ✅
 6. **Analytics & polish (in progress)** — per-exam/question analytics (accuracy
    + time spent), printable/shareable result sheets/links, mistake notebook,
-   CSV/JSON export + backup ✅ basics / fuller bilingual pass, polish pending
+   CSV/JSON export + backup, bilingual keys and polish ✅
 
 ## Troubleshooting
 

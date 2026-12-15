@@ -271,7 +271,7 @@ export const bn: Record<keyof typeof en, string> = {
   'exams.typePdf': 'PDF-ভিত্তিক MCQ',
   'exams.typePdfHint': 'স্ক্যান করা প্রশ্নপত্র থেকে প্রশ্ন কাটুন। শিক্ষার্থীরা অক্ষরে উত্তর দেবে।',
   'exams.typeWritten': 'লিখিত',
-  'exams.typeWrittenHint': 'উত্তরপত্রের ছবি ও মূল্যায়নের তালিকা। পরে আসবে।',
+  'exams.typeWrittenHint': 'শিক্ষার্থীরা টাইপ বা ছবি আকারে উত্তর জমা দেবে; শিক্ষক মূল্যায়ন করবেন।',
   'exams.titleLabel': 'শিরোনাম',
   'exams.titlePlaceholder': 'যেমন: সাপ্তাহিক পরীক্ষা — দ্বিঘাত সমীকরণ',
   'exams.subjectLabel': 'বিষয়',

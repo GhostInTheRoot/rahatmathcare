@@ -269,7 +269,7 @@ export const en = {
   'exams.typePdf': 'PDF-based MCQ',
   'exams.typePdfHint': 'Crop questions from a scanned paper. Students answer by letter.',
   'exams.typeWritten': 'Written',
-  'exams.typeWrittenHint': 'Photographed answer sheets and a marking queue. Arrives later.',
+  'exams.typeWrittenHint': 'Students type or upload photographed answer sheets for teacher marking.',
   'exams.titleLabel': 'Title',
   'exams.titlePlaceholder': 'e.g. Weekly test — Quadratic equations',
   'exams.subjectLabel': 'Subject',
