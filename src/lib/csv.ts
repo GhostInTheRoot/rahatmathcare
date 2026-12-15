@@ -99,3 +99,21 @@ export function downloadTextFile(filename: string, text: string, type = 'text/cs
 }
 
 export const MAX_CSV_BYTES = 1024 * 1024
+
+
+export function downloadCsv(
+  filename: string,
+  rows: Record<string, string | number | boolean | null | undefined>[],
+) {
+  if (rows.length === 0) return
+  const headers = Object.keys(rows[0])
+  const esc = (v: unknown) => {
+    const value = v === null || v === undefined ? '' : String(v)
+    return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+  }
+  const body = [
+    headers.join(','),
+    ...rows.map((row) => headers.map((h) => esc(row[h])).join(',')),
+  ].join('\n')
+  downloadTextFile(filename, '\uFEFF' + body)
+}

@@ -2,6 +2,7 @@ import {
   ArrowRight,
   ClipboardCheck,
   Clock3,
+  Download,
   Flag,
   RefreshCw,
   Send,
@@ -29,6 +30,7 @@ import type {
   StudentSummary,
 } from '../../lib/types'
 import { formatDate, formatTime } from '../../lib/utils'
+import { downloadCsv } from '../../lib/csv'
 
 interface ResultRow {
   id: string
@@ -213,6 +215,32 @@ export function TeacherResults() {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={filtered.length === 0}
+          onClick={() => {
+            downloadCsv(
+              `results-${new Date().toISOString().slice(0, 10)}.csv`,
+              filtered.map((row) => ({
+                student_name: row.student?.full_name ?? '',
+                student_code: row.student?.student_code ?? '',
+                exam: row.exam?.title ?? '',
+                subject: row.exam?.subject ?? '',
+                status: row.status,
+                score: row.score ?? '',
+                total_marks: row.total_marks ?? '',
+                started_at: row.started_at,
+                submitted_at: row.submitted_at ?? '',
+                flagged: row.flagged ? 'yes' : 'no',
+                violation_count: row.violation_count,
+              })),
+            )
+          }}
+        >
+          <Download size={14} strokeWidth={1.75} />
+          {t('tresults.exportCsv')}
+        </Button>
         <Select
           value={examFilter}
           onChange={(event) => setExamFilter(event.target.value)}

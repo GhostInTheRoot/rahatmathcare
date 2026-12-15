@@ -574,6 +574,7 @@ export const bn: Record<keyof typeof en, string> = {
   'tresults.finalize': 'সময় শেষের খাতা জমা করুন',
   'tresults.finalized': '{n}টি সময় শেষ হওয়া খাতা জমা হয়েছে।',
   'tresults.release': 'ফলাফল প্রকাশ',
+  'tresults.exportCsv': 'CSV রপ্তানি',
   'tresults.releaseTitle': 'এই পরীক্ষার ফলাফল প্রকাশ করবেন?',
   'tresults.releaseBody': 'শিক্ষার্থীরা সাথে সাথেই স্কোর ও উত্তর পুনরালোচনা দেখতে পাবে।',
   'tresults.flagged': 'চিহ্নিত',

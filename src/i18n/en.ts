@@ -572,6 +572,7 @@ export const en = {
   'tresults.finalize': 'Finalize expired',
   'tresults.finalized': '{n} expired attempts submitted.',
   'tresults.release': 'Release results',
+  'tresults.exportCsv': 'Export CSV',
   'tresults.releaseTitle': 'Release results for this exam?',
   'tresults.releaseBody': 'Students can see scores and answer review immediately.',
   'tresults.flagged': 'Flagged',
