@@ -69,3 +69,32 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+
+@keyframes math-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2deg);
+  }
+}
+
+@layer utilities {
+  .math-drift {
+    animation: math-drift 14s ease-in-out infinite;
+  }
+
+  .math-drift-slow {
+    animation: math-drift 24s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .math-drift,
+  .math-drift-slow {
+    animation: none;
+  }
+}
