@@ -20,14 +20,16 @@ export function Landing() {
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <Logo />
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <LanguageToggle />
-          <Link
-            to="/login?role=student"
-            className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
-          >
-            {t('common.signIn')}
-          </Link>
+          <div className="hidden sm:block">
+            <Link
+              to="/login?role=student"
+              className={buttonClass('secondary', 'sm', 'whitespace-nowrap')}
+            >
+              {t('common.signIn')}
+            </Link>
+          </div>
         </div>
       </header>
 
