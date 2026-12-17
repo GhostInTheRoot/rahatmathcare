@@ -23,7 +23,7 @@ export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const tab: Tab = searchParams.get('role') === 'teacher' ? 'teacher' : 'student'
   const [code, setCode] = useState('')
   const [pin, setPin] = useState('')
@@ -45,10 +45,6 @@ export function Login() {
     return <Navigate to={homeFor(profile.role, from)} replace />
   }
 
-  const switchTab = (next: Tab) => {
-    setSearchParams(next === 'teacher' ? { role: 'teacher' } : {}, { replace: true })
-    setError(null)
-  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -114,25 +110,9 @@ export function Login() {
           <div className="w-full max-w-[400px]">
             <h1 className="text-[26px] leading-tight text-ink">{t('login.title')}</h1>
 
-            <div className="mt-6 border-b border-line">
-              <div className="flex gap-6">
-                {(['student', 'teacher'] as const).map((role) => (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => switchTab(role)}
-                    className={
-                      tab === role
-                        ? '-mb-px border-b-2 border-pine pb-2.5 text-[13.5px] font-semibold text-ink'
-                        : '-mb-px border-b-2 border-transparent pb-2.5 text-[13.5px] font-medium text-ink-faint hover:text-ink'
-                    }
-                    aria-pressed={tab === role}
-                  >
-                    {t(role === 'student' ? 'login.student' : 'login.teacher')}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="mt-2 text-[13px] text-ink-soft">
+              {tab === 'teacher' ? t('login.teacher') : t('login.student')}
+            </p>
 
             <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4">
               {tab === 'student' ? (

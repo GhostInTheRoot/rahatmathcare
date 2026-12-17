@@ -628,6 +628,13 @@ export const en = {
   'landing.point3Body':
     'Every wrong answer is collected into a mistake notebook, ready to try again.',
   'landing.footerNote': 'A private exam portal for enrolled students.',
+  'landing.trust1': 'Timed exams',
+  'landing.trust2': 'Autosaved answers',
+  'landing.trust3': 'Private results',
+  'landing.howEyebrow': 'How it works',
+  'landing.howTitle': 'Simple for students.',
+  'landing.readyTitle': 'Ready for your next exam?',
+  'landing.readyBody': 'Sign in to see what is scheduled and submit your answers with confidence.',
   'landing.sampleLabel': 'Model question · Algebra',
   'landing.sampleStemBefore': 'If',
   'landing.sampleStemAfter': ', what are the possible values of x?',

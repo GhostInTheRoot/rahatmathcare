@@ -630,6 +630,13 @@ export const bn: Record<keyof typeof en, string> = {
   'landing.point3Body':
     'প্রতিটি ভুল উত্তর ভুলের খাতায় জমা হয়, পরে আবার অনুশীলন করার জন্য।',
   'landing.footerNote': 'ভর্তি হওয়া শিক্ষার্থীদের জন্য একটি ব্যক্তিগত পরীক্ষা পোর্টাল।',
+  'landing.trust1': 'সময় নির্ধারিত পরীক্ষা',
+  'landing.trust2': 'উত্তর স্বয়ংক্রিয়ভাবে সংরক্ষিত',
+  'landing.trust3': 'ব্যক্তিগত ফলাফল',
+  'landing.howEyebrow': 'কীভাবে কাজ করে',
+  'landing.howTitle': 'শিক্ষার্থীদের জন্য সহজ।',
+  'landing.readyTitle': 'পরের পরীক্ষার জন্য প্রস্তুত?',
+  'landing.readyBody': 'সাইন ইন করে আসন্ন পরীক্ষা দেখুন এবং আত্মবিশ্বাসের সাথে উত্তর জমা দিন।',
   'landing.sampleLabel': 'নমুনা প্রশ্ন · বীজগণিত',
   'landing.sampleStemBefore': 'যদি',
   'landing.sampleStemAfter': ' হয়, তাহলে x-এর সম্ভাব্য মান কত?',
