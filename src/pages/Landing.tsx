@@ -1,4 +1,4 @@
-import { Check, Clock3, MoveUpRight, ShieldCheck } from 'lucide-react'
+import { Check, Clock3, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/ui/Button'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
@@ -51,7 +51,6 @@ export function Landing() {
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <Link to="/login?role=student" className={buttonClass('primary', 'lg')}>
                   {t('landing.studentCta')}
-                  <MoveUpRight size={15} strokeWidth={1.75} />
                 </Link>
                 <p className="text-[12.5px] text-ink-faint">{t('landing.footerNote')}</p>
               </div>
@@ -119,7 +118,6 @@ export function Landing() {
             </div>
             <Link to="/login?role=student" className={buttonClass('primary', 'md', 'shrink-0')}>
               {t('landing.studentCta')}
-              <MoveUpRight size={15} strokeWidth={1.75} />
             </Link>
           </div>
         </section>
