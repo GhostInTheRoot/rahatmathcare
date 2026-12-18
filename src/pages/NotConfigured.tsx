@@ -1,6 +1,7 @@
 import { Database, KeyRound, SquareTerminal } from 'lucide-react'
 import { Logo } from '../components/ui/Logo'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { useI18n } from '../i18n'
 
 const envSnippet = `# .env.local
@@ -16,7 +17,10 @@ export function NotConfigured() {
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 py-5 sm:px-8">
         <Logo />
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 pt-6 sm:px-8">

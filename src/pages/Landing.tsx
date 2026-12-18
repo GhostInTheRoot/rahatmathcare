@@ -2,6 +2,7 @@ import { Check, Clock3, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/ui/Button'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { Logo } from '../components/ui/Logo'
 import { MathBackdrop } from '../components/landing/MathBackdrop'
 import { useI18n, type TranslationKey } from '../i18n'
@@ -24,6 +25,7 @@ export function Landing() {
       <header className="relative z-10 mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <Logo />
         <div className="flex shrink-0 items-center gap-3">
+          <ThemeToggle />
           <LanguageToggle />
           <div className="hidden sm:block">
             <Link
@@ -134,20 +136,20 @@ export function Landing() {
         </section>
 
         <section className="px-5 py-14 sm:px-8 sm:py-18">
-          <div className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-7 overflow-hidden rounded-[14px] border border-pine-hover bg-pine px-6 py-9 text-[#f5f2ea] sm:flex-row sm:items-center sm:px-10 sm:py-10">
+          <div className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-7 overflow-hidden rounded-[14px] border border-pine-hover bg-pine px-6 py-9 text-paper sm:flex-row sm:items-center sm:px-10 sm:py-10">
             <span
-              className="pointer-events-none absolute -right-3 -top-10 select-none font-serif text-[190px] italic leading-none text-[#f5f2ea]/[0.07] sm:-right-1"
+              className="pointer-events-none absolute -right-3 -top-10 select-none font-serif text-[190px] italic leading-none text-paper/[0.07] sm:-right-1"
               aria-hidden="true"
             >
               ∫
             </span>
             <div className="relative max-w-xl">
-              <p className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f5f2ea]/65">
-                <span className="font-serif text-[16px] normal-case tracking-normal text-[#f5f2ea]/80">√</span>
+              <p className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-paper/65">
+                <span className="font-serif text-[16px] normal-case tracking-normal text-paper/80">√</span>
                 {t('landing.howEyebrow')}
               </p>
               <h2 className="mt-3 text-[27px] leading-tight sm:text-[32px]">{t('landing.readyTitle')}</h2>
-              <p className="mt-2.5 max-w-lg text-[14px] leading-relaxed text-[#f5f2ea]/75">
+              <p className="mt-2.5 max-w-lg text-[14px] leading-relaxed text-paper/75">
                 {t('landing.readyBody')}
               </p>
             </div>
@@ -156,7 +158,7 @@ export function Landing() {
               className={buttonClass(
                 'secondary',
                 'md',
-                'relative shrink-0 whitespace-nowrap border-transparent bg-[#f5f2ea] text-pine hover:bg-white hover:text-pine',
+                'relative shrink-0 whitespace-nowrap border-transparent bg-paper text-pine hover:bg-paper/85 hover:text-pine',
               )}
             >
               {t('landing.studentCta')}
@@ -265,7 +267,7 @@ function SamplePaper() {
                 <span
                   className={
                     option.selected
-                      ? 'grid size-6 shrink-0 place-items-center rounded-full border border-pine bg-pine text-[10px] font-semibold text-white'
+                      ? 'grid size-6 shrink-0 place-items-center rounded-full border border-pine bg-pine text-[10px] font-semibold text-paper'
                       : 'grid size-6 shrink-0 place-items-center rounded-full border border-line-strong bg-paper text-[10px] font-semibold text-ink-faint'
                   }
                   aria-hidden="true"

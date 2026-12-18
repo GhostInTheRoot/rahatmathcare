@@ -146,16 +146,16 @@ export function StudentDashboard() {
           </div>
 
           {nextExam ? (
-            <Card className="overflow-hidden border-pine bg-pine text-[#f5f2ea]">
+            <Card className="overflow-hidden border-pine bg-pine text-[paper]">
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div className="min-w-0">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#f5f2ea]/75">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[paper]/75">
                     {t('student.nextExam')}
                   </p>
-                  <h2 className="mt-1.5 truncate text-[22px] leading-snug text-[#f5f2ea]">
+                  <h2 className="mt-1.5 truncate text-[22px] leading-snug text-[paper]">
                     {nextExam.title}
                   </h2>
-                  <p className="mt-2 text-[13px] text-[#f5f2ea]/75">
+                  <p className="mt-2 text-[13px] text-[paper]/75">
                     {nextExam.starts_at
                       ? `${formatDate(nextExam.starts_at, language)} · ${formatTime(nextExam.starts_at, language)}`
                       : '—'}{' '}
@@ -163,18 +163,18 @@ export function StudentDashboard() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded border border-[#f5f2ea]/25 bg-[#f5f2ea]/10 px-2.5 py-1 text-[11.5px] font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded border border-[paper]/25 bg-[paper]/10 px-2.5 py-1 text-[11.5px] font-semibold">
                     <span
                       className={
                         nextPhase === 'live'
-                          ? 'size-1.5 rounded-full bg-[#f5f2ea]'
+                          ? 'size-1.5 rounded-full bg-[paper]'
                           : 'size-1.5 rounded-full bg-amber'
                       }
                       aria-hidden="true"
                     />
                     {nextPhase === 'live' ? t('exam.liveNow') : t('exam.upcoming')}
                   </span>
-                  <p className="font-serif text-[19px] text-[#f5f2ea]">
+                  <p className="font-serif text-[19px] text-[paper]">
                     {nextPhase === 'live'
                       ? nextExam.ends_at
                         ? `${t('exam.ends')} ${formatTime(nextExam.ends_at, language)}`

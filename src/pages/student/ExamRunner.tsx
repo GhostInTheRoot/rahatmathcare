@@ -725,7 +725,7 @@ export function ExamRunner() {
                               className={cn(
                                 'grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]',
                                 selected
-                                  ? 'border-pine bg-pine text-white'
+                                  ? 'border-pine bg-pine text-paper'
                                   : 'border-line-strong bg-surface text-ink-soft',
                               )}
                             >

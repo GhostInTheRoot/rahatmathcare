@@ -8,6 +8,10 @@ export const bn: Record<keyof typeof en, string> = {
   'language.en': 'English',
   'language.bn': 'বাংলা',
 
+  'theme.toggle': 'ডার্ক থিম টগল করুন',
+  'theme.dark': 'ডার্ক থিমে যান',
+  'theme.light': 'লাইট থিমে যান',
+
   'nav.overview': 'সারসংক্ষেপ',
   'nav.exams': 'পরীক্ষা',
   'nav.results': 'ফলাফল',

@@ -32,6 +32,37 @@
 }
 
 @layer base {
+  :root {
+    --paper-grid-dot: rgba(27, 26, 22, 0.11);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+
+    --color-paper: #101614;
+    --color-surface: #18201d;
+    --color-surface-2: #222b27;
+    --color-line: #2d3933;
+    --color-line-strong: #3d4b44;
+
+    --color-ink: #eef1e9;
+    --color-ink-soft: #b6c0b6;
+    --color-ink-faint: #8b978d;
+
+    --color-pine: #6ec5a5;
+    --color-pine-hover: #86d4b7;
+    --color-pine-soft: #1b3129;
+
+    --color-amber: #e3b663;
+    --color-amber-soft: #2c2516;
+
+    --color-danger: #e88b81;
+    --color-danger-hover: #f0a49b;
+    --color-danger-soft: #2d1d1c;
+
+    --paper-grid-dot: rgba(238, 241, 233, 0.08);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     color-scheme: light;
@@ -58,10 +89,21 @@
   }
 }
 
+@layer components {
+  .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f695d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+  }
+
+  :root.dark .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b978d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
 @layer utilities {
   /* Faint dot grid used on editorial panels only, never behind body copy. */
   .paper-grid {
-    background-image: radial-gradient(rgba(27, 26, 22, 0.11) 1px, transparent 1px);
+    background-image: radial-gradient(var(--paper-grid-dot) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 
@@ -69,7 +111,6 @@
     font-variant-numeric: tabular-nums;
   }
 }
-
 
 @keyframes math-drift {
   0%,
@@ -96,5 +137,30 @@
   .math-drift,
   .math-drift-slow {
     animation: none;
+  }
+}
+
+/* Printed result sheets always use the light palette. */
+@media print {
+  :root.dark {
+    color-scheme: light;
+
+    --color-paper: #f5f2ea;
+    --color-surface: #fffdf8;
+    --color-surface-2: #efeae0;
+    --color-line: #e1dbce;
+    --color-line-strong: #c9c1ae;
+    --color-ink: #1b1a16;
+    --color-ink-soft: #5d584d;
+    --color-ink-faint: #6f695d;
+    --color-pine: #1e5b4b;
+    --color-pine-hover: #17493c;
+    --color-pine-soft: #e7f0ea;
+    --color-amber: #8a5a0f;
+    --color-amber-soft: #f8eedb;
+    --color-danger: #a03730;
+    --color-danger-hover: #862b25;
+    --color-danger-soft: #f8e7e4;
+    --paper-grid-dot: rgba(27, 26, 22, 0.11);
   }
 }

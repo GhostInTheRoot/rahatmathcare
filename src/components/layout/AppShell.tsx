@@ -22,6 +22,7 @@ import { useI18n, type TranslationKey } from '../../i18n'
 import { cn, initials } from '../../lib/utils'
 import type { UserRole } from '../../lib/types'
 import { LanguageToggle } from '../ui/LanguageToggle'
+import { ThemeToggle } from '../ui/ThemeToggle'
 import { Logo } from '../ui/Logo'
 
 interface NavItem {
@@ -96,7 +97,10 @@ export function AppShell({ role }: { role: UserRole }) {
         </nav>
 
         <div className="mt-auto space-y-3 pt-6">
-          <LanguageToggle className="w-full justify-between" />
+          <div className="flex items-center gap-2">
+            <LanguageToggle className="min-w-0 flex-1 justify-between" />
+            <ThemeToggle />
+          </div>
           <div className="flex items-center gap-2.5 border-t border-line px-1 pt-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-md border border-line bg-surface font-serif text-[13px] text-ink">
               {initials(profile?.full_name || '?')}
@@ -132,7 +136,10 @@ export function AppShell({ role }: { role: UserRole }) {
           <Menu size={17} strokeWidth={1.75} />
         </button>
         <Logo compact />
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       </header>
 
       {drawerOpen ? (
@@ -140,12 +147,13 @@ export function AppShell({ role }: { role: UserRole }) {
           <button
             type="button"
             aria-label={t('nav.closeMenu')}
-            className="absolute inset-0 bg-ink/35"
+            className="absolute inset-0 bg-black/40"
             onClick={() => setDrawerOpen(false)}
           />
           <div className="relative flex h-full w-[270px] flex-col border-r border-line bg-paper px-3.5 py-4">
             <div className="flex items-center justify-between px-2">
               <Logo />
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

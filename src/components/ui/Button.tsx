@@ -12,12 +12,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'border border-pine bg-pine text-white hover:bg-pine-hover hover:border-pine-hover',
+    'border border-pine bg-pine text-paper hover:bg-pine-hover hover:border-pine-hover',
   secondary:
     'border border-line-strong bg-surface text-ink hover:border-ink-faint hover:bg-surface-2',
   ghost: 'border border-transparent text-ink-soft hover:bg-surface-2 hover:text-ink',
   danger:
-    'border border-danger bg-danger text-white hover:border-danger-hover hover:bg-danger-hover',
+    'border border-danger bg-danger text-paper hover:border-danger-hover hover:bg-danger-hover',
 }
 
 const sizes: Record<ButtonSize, string> = {

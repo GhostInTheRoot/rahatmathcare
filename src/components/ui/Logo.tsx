@@ -25,7 +25,7 @@ export function Logo({ compact = false, to = '/', className, tone = 'ink' }: Log
           'grid size-9 shrink-0 place-items-center rounded-md border font-serif text-[19px] leading-none',
           light
             ? 'border-paper/40 bg-paper text-pine'
-            : 'border-pine bg-pine text-[#f5f2ea]',
+            : 'border-pine bg-pine text-paper',
         )}
       >
         R

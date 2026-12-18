@@ -51,12 +51,11 @@ export function Textarea({
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
-      className={cn(controlClass, 'h-10 appearance-none bg-[right_0.65rem_center] pr-9', className)}
-      style={{
-        backgroundImage:
-          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f695d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-        backgroundRepeat: 'no-repeat',
-      }}
+      className={cn(
+        controlClass,
+        'select-chevron h-10 appearance-none bg-[right_0.65rem_center] pr-9',
+        className,
+      )}
       {...props}
     />
   )

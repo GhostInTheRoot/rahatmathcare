@@ -471,7 +471,7 @@ export function PdfQuestionBuilder({
                     className={cn(
                       'grid size-9 place-items-center rounded-md border font-serif text-[14px] transition-colors',
                       correct === letter
-                        ? 'border-pine bg-pine text-white'
+                        ? 'border-pine bg-pine text-paper'
                         : 'border-line-strong bg-surface text-ink-soft hover:text-ink',
                     )}
                   >

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Input'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { Logo } from '../components/ui/Logo'
 import { useI18n } from '../i18n'
 import type { UserRole } from '../lib/types'
@@ -73,18 +74,18 @@ export function Login() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[0.92fr_1.08fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-pine-hover bg-pine px-10 py-9 text-[#f5f2ea] lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-pine-hover bg-pine px-10 py-9 text-paper lg:flex">
         <Logo tone="paper" />
         <div className="max-w-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f2ea]/75">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/75">
             {t('app.tagline')}
           </p>
           <p className="mt-4 font-serif text-[30px] leading-[1.15]">{t('landing.title')}</p>
-          <ol className="mt-8 space-y-4 border-t border-[#f5f2ea]/20 pt-6">
+          <ol className="mt-8 space-y-4 border-t border-paper/20 pt-6">
             {(['landing.point1Title', 'landing.point2Title', 'landing.point3Title'] as const).map(
               (key, index) => (
-                <li key={key} className="flex gap-3 text-[13.5px] text-[#f5f2ea]/85">
-                  <span className="font-serif text-[12px] text-[#f5f2ea]/75">
+                <li key={key} className="flex gap-3 text-[13.5px] text-paper/85">
+                  <span className="font-serif text-[12px] text-paper/75">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   {t(key)}
@@ -93,7 +94,7 @@ export function Login() {
             )}
           </ol>
         </div>
-        <p className="text-[11.5px] text-[#f5f2ea]/75">
+        <p className="text-[11.5px] text-paper/75">
           {t('app.name')} · {CURRENT_YEAR}
         </p>
       </aside>
@@ -103,7 +104,10 @@ export function Login() {
           <div className="lg:hidden">
             <Logo />
           </div>
-          <LanguageToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
 
         <div className="flex flex-1 items-start justify-center px-5 pb-16 pt-6 sm:pt-10">

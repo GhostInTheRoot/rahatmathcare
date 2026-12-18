@@ -6,6 +6,10 @@ export const en = {
   'language.en': 'English',
   'language.bn': 'বাংলা',
 
+  'theme.toggle': 'Toggle dark theme',
+  'theme.dark': 'Switch to dark theme',
+  'theme.light': 'Switch to light theme',
+
   'nav.overview': 'Overview',
   'nav.exams': 'Exams',
   'nav.results': 'Results',

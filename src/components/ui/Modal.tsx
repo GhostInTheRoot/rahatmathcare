@@ -60,7 +60,7 @@ export function Modal({
         if (event.target === event.currentTarget) onClose()
       }}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] rounded-card border border-line bg-surface p-0 text-ink shadow-[0_24px_70px_rgba(27,26,22,0.22)] backdrop:bg-ink/35',
+        'm-auto w-[calc(100%-2rem)] rounded-card border border-line bg-surface p-0 text-ink shadow-[0_24px_70px_rgba(27,26,22,0.22)] backdrop:bg-black/40',
         sizes[size],
       )}
     >

@@ -585,7 +585,7 @@ function TeacherReviewCard({
                 const isSelected = option.key === answer?.selected_option
                 return (
                   <li key={option.key} className={cn('flex items-start gap-3 rounded-md border px-3 py-2.5', isCorrect ? 'border-pine/40 bg-pine-soft/60' : isSelected ? 'border-danger/35 bg-danger-soft/60' : 'border-line bg-surface')}>
-                    <span className={cn('grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]', isCorrect ? 'border-pine bg-pine text-white' : isSelected ? 'border-danger bg-danger text-white' : 'border-line-strong bg-surface text-ink-soft')}>{option.key}</span>
+                    <span className={cn('grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]', isCorrect ? 'border-pine bg-pine text-paper' : isSelected ? 'border-danger bg-danger text-paper' : 'border-line-strong bg-surface text-ink-soft')}>{option.key}</span>
                     <span className="min-w-0 flex-1 space-y-1.5">
                       {option.text ? <span className="block text-[13px] leading-relaxed text-ink">{option.text}</span> : null}
                       {option.image_path ? <img src={examMediaUrl(option.image_path) ?? ''} alt={t('media.imageAlt')} className="max-h-32 max-w-full rounded border border-line bg-surface-2 object-contain" /> : null}

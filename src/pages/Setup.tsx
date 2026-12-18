@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Input'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { Logo } from '../components/ui/Logo'
 import { useI18n } from '../i18n'
 import { supabase } from '../lib/supabase'
@@ -64,7 +65,10 @@ export function Setup() {
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 py-5 sm:px-8">
         <Logo />
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       </header>
 
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-4">

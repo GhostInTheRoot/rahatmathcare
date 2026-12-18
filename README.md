@@ -34,6 +34,11 @@ No component library and no template theme. The design system lives in
 Design rules: no gradients, glassmorphism or emoji. Use the existing paper/pine
 palette, flat borders and self-hosted fonts.
 
+The moon/sun button in the header and sidebar toggles a dark palette. It follows
+the device setting until changed, then saves the choice in `localStorage` under
+`rmc.theme`. Dark values override the same tokens in `src/index.css`; printed
+result sheets stay light.
+
 ---
 
 # Full setup guide (fresh install)
@@ -222,6 +227,7 @@ Check these before using the portal with students:
 - [ ] Export/backup page downloads CSV and JSON files.
 - [ ] Share links work and expire as expected.
 - [ ] Bangla/English toggle works across the app.
+- [ ] Dark theme toggle works and the choice survives reload.
 
 ## 7. Updating the project later
 

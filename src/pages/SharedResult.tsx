@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Logo } from '../components/ui/Logo'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { useI18n } from '../i18n'
 import { getSharedAttemptResult } from '../lib/api'
 import { percent } from '../lib/exam'
@@ -44,12 +45,15 @@ export function SharedResult() {
       <div className="mx-auto max-w-3xl space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Logo />
-          {result?.visible ? (
-            <Button size="sm" variant="secondary" className="print:hidden" onClick={() => window.print()}>
-              <Printer size={14} strokeWidth={1.75} />
-              {t('results.print')}
-            </Button>
-          ) : null}
+          <div className="flex items-center gap-2 print:hidden">
+            <ThemeToggle />
+            {result?.visible ? (
+              <Button size="sm" variant="secondary" onClick={() => window.print()}>
+                <Printer size={14} strokeWidth={1.75} />
+                {t('results.print')}
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {loading ? (
@@ -149,7 +153,7 @@ function ReviewCard({ question, index }: { question: ReviewQuestion; index: numb
                 const isSelected = option.key === question.selected_option
                 return (
                   <li key={option.key} className={cn('flex items-start gap-3 rounded-md border px-3 py-2.5', isCorrect ? 'border-pine/40 bg-pine-soft/60' : isSelected ? 'border-danger/35 bg-danger-soft/60' : 'border-line bg-surface')}>
-                    <span className={cn('grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]', isCorrect ? 'border-pine bg-pine text-white' : isSelected ? 'border-danger bg-danger text-white' : 'border-line-strong bg-surface text-ink-soft')}>{option.key}</span>
+                    <span className={cn('grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]', isCorrect ? 'border-pine bg-pine text-paper' : isSelected ? 'border-danger bg-danger text-paper' : 'border-line-strong bg-surface text-ink-soft')}>{option.key}</span>
                     <span className="min-w-0 flex-1 space-y-1.5">
                       {option.text ? <span className="block text-[13px] leading-relaxed text-ink">{option.text}</span> : null}
                       {option.image_path ? <img src={examMediaUrl(option.image_path) ?? ''} alt={t('media.imageAlt')} className="max-h-32 max-w-full rounded border border-line bg-surface-2 object-contain" /> : null}

@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireRole } from './auth/guards'
 import { AppShell } from './components/layout/AppShell'
 import { I18nProvider } from './i18n'
+import { ThemeProvider } from './theme/ThemeProvider'
 import { isSupabaseConfigured } from './lib/supabase'
 import { ComingSoon } from './pages/ComingSoon'
 import { Landing } from './pages/Landing'
@@ -33,51 +34,53 @@ import { TeacherAnalytics } from './pages/teacher/TeacherAnalytics'
 export default function App() {
   return (
     <I18nProvider>
-      <BrowserRouter>
-        {isSupabaseConfigured ? (
-          <AuthProvider>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/setup" element={<Setup />} />
-              <Route path="/share/result/:token" element={<SharedResult />} />
+      <ThemeProvider>
+        <BrowserRouter>
+          {isSupabaseConfigured ? (
+            <AuthProvider>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/setup" element={<Setup />} />
+                <Route path="/share/result/:token" element={<SharedResult />} />
 
-              <Route element={<RequireRole role="student" />}>
-                <Route path="/student" element={<AppShell role="student" />}>
-                  <Route index element={<StudentDashboard />} />
-                  <Route path="exams" element={<StudentExams />} />
-                  <Route path="exams/:examId" element={<StudentExamEntry />} />
-                  <Route path="exams/:examId/run" element={<ExamRunner />} />
-                  <Route path="results" element={<StudentResults />} />
-                  <Route path="results/:attemptId" element={<AttemptReview />} />
-                  <Route path="mistakes" element={<StudentMistakes />} />
-                  <Route path="profile" element={<StudentProfile />} />
+                <Route element={<RequireRole role="student" />}>
+                  <Route path="/student" element={<AppShell role="student" />}>
+                    <Route index element={<StudentDashboard />} />
+                    <Route path="exams" element={<StudentExams />} />
+                    <Route path="exams/:examId" element={<StudentExamEntry />} />
+                    <Route path="exams/:examId/run" element={<ExamRunner />} />
+                    <Route path="results" element={<StudentResults />} />
+                    <Route path="results/:attemptId" element={<AttemptReview />} />
+                    <Route path="mistakes" element={<StudentMistakes />} />
+                    <Route path="profile" element={<StudentProfile />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route element={<RequireRole role="teacher" />}>
-                <Route path="/teacher" element={<AppShell role="teacher" />}>
-                  <Route index element={<TeacherDashboard />} />
-                  <Route path="exams" element={<TeacherExams />} />
-                  <Route path="exams/:examId" element={<ExamEditor />} />
-                  <Route path="question-bank" element={<QuestionBank />} />
-                  <Route path="students" element={<TeacherStudents />} />
-                  <Route path="results" element={<TeacherResults />} />
-                  <Route path="results/:attemptId" element={<TeacherAttemptDetail />} />
-                  <Route path="analytics" element={<TeacherAnalytics />} />
-                  <Route path="monitor" element={<TeacherLiveMonitor />} />
-                  <Route path="export" element={<TeacherDataExport />} />
-                  <Route path="settings" element={<ComingSoon titleKey="nav.settings" />} />
+                <Route element={<RequireRole role="teacher" />}>
+                  <Route path="/teacher" element={<AppShell role="teacher" />}>
+                    <Route index element={<TeacherDashboard />} />
+                    <Route path="exams" element={<TeacherExams />} />
+                    <Route path="exams/:examId" element={<ExamEditor />} />
+                    <Route path="question-bank" element={<QuestionBank />} />
+                    <Route path="students" element={<TeacherStudents />} />
+                    <Route path="results" element={<TeacherResults />} />
+                    <Route path="results/:attemptId" element={<TeacherAttemptDetail />} />
+                    <Route path="analytics" element={<TeacherAnalytics />} />
+                    <Route path="monitor" element={<TeacherLiveMonitor />} />
+                    <Route path="export" element={<TeacherDataExport />} />
+                    <Route path="settings" element={<ComingSoon titleKey="nav.settings" />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AuthProvider>
-        ) : (
-          <NotConfigured />
-        )}
-      </BrowserRouter>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AuthProvider>
+          ) : (
+            <NotConfigured />
+          )}
+        </BrowserRouter>
+      </ThemeProvider>
     </I18nProvider>
   )
 }

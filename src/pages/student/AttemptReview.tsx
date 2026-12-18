@@ -265,9 +265,9 @@ function ReviewCard({ question, index }: { question: ReviewQuestion; index: numb
                     className={cn(
                       'grid size-6 shrink-0 place-items-center rounded border font-serif text-[12px]',
                       isCorrect
-                        ? 'border-pine bg-pine text-white'
+                        ? 'border-pine bg-pine text-paper'
                         : isSelected
-                          ? 'border-danger bg-danger text-white'
+                          ? 'border-danger bg-danger text-paper'
                           : 'border-line-strong bg-surface text-ink-soft',
                     )}
                   >
