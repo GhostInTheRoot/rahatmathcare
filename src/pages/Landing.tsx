@@ -22,9 +22,9 @@ export function Landing() {
     <div className="relative isolate flex min-h-dvh flex-col overflow-hidden">
       <MathBackdrop />
 
-      <header className="relative z-10 mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Logo />
-        <div className="flex shrink-0 items-center gap-3">
+      <header className="relative z-10 mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-2 px-4 min-[360px]:px-5 sm:px-8">
+        <Logo className="whitespace-nowrap" />
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <ThemeToggle />
           <LanguageToggle />
           <div className="hidden sm:block">
@@ -40,9 +40,9 @@ export function Landing() {
 
       <main className="relative z-10 flex-1">
         <section>
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-24 lg:pt-14">
-            <div className="max-w-2xl">
-              <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-16 lg:pb-24 lg:pt-14">
+            <div className="min-w-0 max-w-2xl">
+              <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint sm:gap-3 sm:tracking-[0.18em]">
                 <span className="grid size-8 shrink-0 place-items-center rounded-md border border-pine/20 bg-surface/80 font-serif text-[15px] italic text-pine">
                   π
                 </span>
@@ -78,7 +78,7 @@ export function Landing() {
               </ul>
             </div>
 
-            <div className="relative">
+            <div className="relative min-w-0">
               <SamplePaper />
             </div>
           </div>
@@ -205,15 +205,15 @@ function SamplePaper() {
       />
 
       <div className="overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_28px_60px_-38px_rgba(27,26,22,0.42)]">
-        <div className="flex items-center justify-between gap-3 border-b border-line bg-paper/55 px-5 py-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2.5 border-b border-line bg-paper/55 px-4 py-4 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <span
               className="grid size-8 shrink-0 place-items-center rounded-md border border-pine/25 bg-pine-soft font-serif text-[16px] text-pine"
               aria-hidden="true"
             >
               θ
             </span>
-            <span className="truncate text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+            <span className="text-[10.5px] font-semibold uppercase leading-snug tracking-[0.08em] text-ink-faint sm:truncate sm:tracking-[0.16em]">
               {t('landing.sampleLabel')}
             </span>
           </div>
@@ -239,7 +239,7 @@ function SamplePaper() {
               ∫
             </span>
             <div
-              className="relative text-center font-serif text-[23px] text-ink sm:text-[28px]"
+              className="relative text-center font-serif text-[20px] text-ink min-[400px]:text-[23px] sm:text-[28px]"
               dangerouslySetInnerHTML={{
                 __html:
                   '<math display="block">' +
