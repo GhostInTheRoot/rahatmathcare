@@ -652,6 +652,7 @@ export const bn: Record<keyof typeof en, string> = {
   'landing.sampleAutosave': 'অটোসেভ চালু · মোবাইলে সহজ',
 
   'login.title': 'চালিয়ে যেতে সাইন ইন করুন',
+  'login.heroTagline': 'মনোযোগী প্রস্তুতি, ন্যায্য মূল্যায়ন, স্পষ্ট উন্নতি।',
   'login.student': 'শিক্ষার্থী',
   'login.teacher': 'শিক্ষক',
   'login.studentHint': 'শিক্ষক যে কোড ও পিন দিয়েছেন তা ব্যবহার করুন।',

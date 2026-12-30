@@ -617,10 +617,10 @@ export const en = {
   'common.none': 'None',
 
   'landing.eyebrow': 'Mathematics coaching centre',
-  'landing.title': 'A calmer way to sit and mark exams.',
+  'landing.title': 'Take each exam calmly. Learn from every answer.',
   'landing.subtitle':
-    'Written and multiple-choice exams, marked fairly, with every answer easy to review afterwards.',
-  'landing.studentCta': 'I am a student',
+    'Practise with written and multiple-choice exams. Your work is marked fairly, and you can review each answer to see how to improve.',
+  'landing.studentCta': 'Start as a student',
   'landing.teacherCta': 'I am a teacher',
   'landing.point1Title': 'Uninterrupted by design',
   'landing.point1Body':
@@ -631,10 +631,10 @@ export const en = {
   'landing.point3Title': 'Review that teaches',
   'landing.point3Body':
     'Every wrong answer is collected into a mistake notebook, ready to try again.',
-  'landing.footerNote': 'A private exam portal for enrolled students.',
-  'landing.trust1': 'Timed exams',
-  'landing.trust2': 'Autosaved answers',
-  'landing.trust3': 'Private results',
+  'landing.footerNote': 'A private learning space for our enrolled students.',
+  'landing.trust1': 'Practise with a timer',
+  'landing.trust2': 'Answers save automatically',
+  'landing.trust3': 'Your results stay private',
   'landing.howEyebrow': 'How it works',
   'landing.howTitle': 'Simple for students.',
   'landing.readyTitle': 'Ready for your next exam?',
@@ -650,6 +650,7 @@ export const en = {
   'landing.sampleAutosave': 'Autosave on · phone friendly',
 
   'login.title': 'Sign in to continue',
+  'login.heroTagline': 'Focused preparation. Fair assessment. Clear progress.',
   'login.student': 'Student',
   'login.teacher': 'Teacher',
   'login.studentHint': 'Use the code and PIN your teacher gave you.',

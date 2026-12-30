@@ -80,7 +80,7 @@ export function Login() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/75">
             {t('app.tagline')}
           </p>
-          <p className="mt-4 font-serif text-[30px] leading-[1.15]">{t('landing.title')}</p>
+          <p className="mt-4 font-serif text-[30px] leading-[1.15]">{t('login.heroTagline')}</p>
           <ol className="mt-8 space-y-4 border-t border-paper/20 pt-6">
             {(['landing.point1Title', 'landing.point2Title', 'landing.point3Title'] as const).map(
               (key, index) => (
