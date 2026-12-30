@@ -146,7 +146,7 @@ export function Landing() {
             <div className="relative max-w-xl">
               <p className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-paper/65">
                 <span className="font-serif text-[16px] normal-case tracking-normal text-paper/80">√</span>
-                {t('landing.howEyebrow')}
+                {t('landing.readyEyebrow')}
               </p>
               <h2 className="mt-3 text-[27px] leading-tight sm:text-[32px]">{t('landing.readyTitle')}</h2>
               <p className="mt-2.5 max-w-lg text-[14px] leading-relaxed text-paper/75">
@@ -161,7 +161,7 @@ export function Landing() {
                 'relative shrink-0 whitespace-nowrap border-transparent bg-paper text-pine hover:bg-paper/85 hover:text-pine',
               )}
             >
-              {t('landing.studentCta')}
+              {t('landing.readyCta')}
             </Link>
           </div>
         </section>
@@ -243,7 +243,7 @@ function SamplePaper() {
               dangerouslySetInnerHTML={{
                 __html:
                   '<math display="block">' +
-                  '<mi>tan</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo>' +
+                  '<mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo>' +
                   '<mfrac><mn>3</mn><mn>5</mn></mfrac><mo>,</mo>' +
                   '<mn>0</mn><mo>&lt;</mo><mi>θ</mi><mo>&lt;</mo><mfrac><mi>π</mi><mn>2</mn></mfrac>' +
                   '</math>',
